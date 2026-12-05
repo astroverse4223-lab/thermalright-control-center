@@ -34,7 +34,7 @@ Download one of these from the [latest release](https://github.com/astroverse422
 - **Portable** (`ThermalrightControlCenter-<version>-x64-portable.zip`): extract and run `ThermalrightControlCenter.exe`. Settings stay in a `Data` folder next to it. Includes `tcc-diag.exe` and the documentation.
 - **Single executable** (`ThermalrightControlCenter-<version>-x64.exe`): one file, nothing to install or extract. Settings are stored in your user profile, like the installed version. The first start takes a few seconds longer while it unpacks to a temporary folder.
 
-Both are self-contained: no .NET runtime or Windows App SDK installation is needed. Requires Windows 10 version 2004 (build 19041) or newer, x64.
+All three are self-contained: no .NET runtime or Windows App SDK installation is needed. Requires Windows 10 version 2004 (build 19041) or newer, x64. Tested on Windows 11; Windows 10 is supported by the build settings but has not been tested.
 
 Settings live in `%APPDATA%\ThermalrightControlCenter`, logs and caches in `%LOCALAPPDATA%\ThermalrightControlCenter`. Updates and uninstalls keep them.
 
@@ -66,7 +66,7 @@ Requirements: the .NET 10 SDK (Visual Studio is not required). Everything else i
 dotnet build ThermalrightControlCenter.slnx          # all projects
 dotnet test  ThermalrightControlCenter.slnx          # unit, protocol, device and integration tests (no hardware needed)
 dotnet run --project src/TCC.App                     # run the application
-./installers/build-release.ps1                       # portable zip + MSI into artifacts/
+./installers/build-release.ps1                       # MSI, portable zip and single exe into artifacts/
 ```
 
 `tcc-diag.exe`, a command-line diagnostic tool, ships next to the application:
