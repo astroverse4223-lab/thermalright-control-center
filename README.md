@@ -4,7 +4,7 @@ A native Windows application for Thermalright coolers: LED digital displays, LCD
 
 > Independent open-source project. Not affiliated with or endorsed by Thermalright. It does not modify, replace or uninstall Thermalright's own TRCC software or any driver.
 
-**Status: 0.9.0 preview.** What has been verified on real hardware and what has not is listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). In short:
+**Status: 0.9.1 preview.** What has been verified on real hardware and what has not is listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). In short:
 
 | Area | Status |
 |---|---|
@@ -16,7 +16,7 @@ A native Windows application for Thermalright coolers: LED digital displays, LCD
 ## Features
 
 - **Device manager**: passive USB discovery. Only identified devices receive their documented commands. Shows driver binding, model, LED count and command-queue statistics, with reconnect and identify actions.
-- **RGB lighting**: static, breathing, colour cycle, rainbow, and temperature- or load-linked effects. Supports per-zone settings, brightness and speed, plus live CPU/GPU readouts on the digit displays that rotate through pages.
+- **RGB lighting**: static, breathing, colour cycle, rainbow, and temperature- or load-linked effects. Supports per-zone settings, brightness and speed, plus live CPU/GPU readouts on the digit displays that rotate through pages, and your own scrolling text message on the Magic Qube.
 - **LCD Studio**: a theme designer with drag/resize widgets for sensors, text, clock, bars, gauges, history graphs, images and shapes. It has undo/redo, grid snapping and a real-resolution preview. A media player handles images, animated GIF/WebP and video (MP4, MOV, AVI, WMV, WebM and MKV through Windows Media Foundation, subject to the codecs installed) with trim, loop, rotation, fit, zoom and brightness.
 - **Theme library**: five starter themes, with duplicate, import and export (`.tcctheme`; imports are validated against path traversal and oversized content).
 - **Hardware monitor**: CPU, GPU, RAM, storage, motherboard and fan sensors via LibreHardwareMonitor plus Windows counters, with 60-second sparklines and a raw sensor browser.
@@ -28,7 +28,7 @@ A native Windows application for Thermalright coolers: LED digital displays, LCD
 
 ## Install
 
-Download one of these from the [Releases page](https://github.com/astroverse4223-lab/thermalright-control-center/releases) (0.9.0 is a preview release):
+Download one of these from the [Releases page](https://github.com/astroverse4223-lab/thermalright-control-center/releases) (these are preview releases):
 
 - **Installer** (`ThermalrightControlCenter-<version>-x64.msi`): installs for the current user under `%LOCALAPPDATA%\Programs` without administrator rights, and adds a Start menu entry.
 - **Portable** (`ThermalrightControlCenter-<version>-x64-portable.zip`): extract and run `ThermalrightControlCenter.exe`. Settings stay in a `Data` folder next to it. Includes `tcc-diag.exe` and the documentation.
@@ -44,7 +44,7 @@ Close the original Thermalright software (TRCC) while using this application. Tw
 
 Windows only lets kernel drivers read CPU temperature and motherboard fan sensors. To see them:
 
-1. Install the [PawnIO](https://pawnio.eu) driver (signed; used by LibreHardwareMonitor).
+1. Install the [PawnIO](https://pawnio.eu) driver (signed; used by LibreHardwareMonitor). *Hardware Monitor → Install PawnIO driver* downloads the official installer, checks that it is exactly the expected file, and runs it after Windows asks for permission. You can also install it yourself from its website.
 2. Go to *Hardware Monitor → Restart with full sensor access*, or for every sign-in, *Settings → Start with Windows → with full sensor access*.
 
 Details: [docs/DRIVERS_AND_PERMISSIONS.md](docs/DRIVERS_AND_PERMISSIONS.md).

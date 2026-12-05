@@ -17,6 +17,7 @@ public sealed class LedController : IAsyncDisposable
     private readonly IHardwareMonitor _monitor;
     private readonly ILogger _log;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly Func<double>? _clockSeconds;
     private readonly object _gate = new();
     private LedDeviceSettings _settings;
     private CancellationTokenSource? _cts;
@@ -27,9 +28,12 @@ public sealed class LedController : IAsyncDisposable
     private double _lastSentAt = double.NegativeInfinity;
     private (Rgb[] Colors, double Until)? _override;
 
-    public LedController(SegmentLayout layout, IHardwareMonitor monitor, LedDeviceSettings settings, ILogger? logger = null)
+    /// <param name="clockSeconds">Time source in seconds, for deterministic tests; default is a monotonic stopwatch.</param>
+    public LedController(SegmentLayout layout, IHardwareMonitor monitor, LedDeviceSettings settings, ILogger? logger = null,
+        Func<double>? clockSeconds = null)
     {
         Layout = layout;
+        _clockSeconds = clockSeconds;
         _monitor = monitor;
         _settings = settings.Clone();
         _settings.Normalize();
@@ -79,10 +83,24 @@ public sealed class LedController : IAsyncDisposable
 
     public void NextPage()
     {
-        lock (_gate) { _page = NextEligiblePage(_settings, SegmentInput.From(_monitor.Current, _settings.Unit)); _pageStartedAt = Now; }
+        lock (_gate) { _page = NextEligiblePage(_settings, BuildInput(_settings)); _pageStartedAt = Now; }
     }
 
-    private double Now => _clock.Elapsed.TotalSeconds;
+    private SegmentInput BuildInput(LedDeviceSettings s) => SegmentInput.From(_monitor.Current, s.Unit) with
+    {
+        Clock24h = s.Clock24h,
+        WeekStartsSunday = s.WeekStartsSunday,
+        MemoryRatio = s.MemoryRatio,
+        ScrollText = Layout.TextCells > 0 ? s.ScrollText : "",
+    };
+
+    private bool IsTextPage(int page) => page >= 0 && page < Layout.Pages.Count && Layout.Pages[page].Id == DisplayPage.TextPageId;
+
+    /// <summary>How long a page stays: the text page lasts exactly one scroll pass, other pages <c>PageSeconds</c>.</summary>
+    private double PageDuration(LedDeviceSettings s, SegmentInput input, int page) =>
+        IsTextPage(page) ? SegmentText.Steps(input.ScrollText, Layout.TextCells) / s.ScrollSpeed : s.PageSeconds;
+
+    private double Now => _clockSeconds?.Invoke() ?? _clock.Elapsed.TotalSeconds;
 
     private void Run(CancellationToken ct)
     {
@@ -111,20 +129,16 @@ public sealed class LedController : IAsyncDisposable
         LedDeviceSettings s;
         lock (_gate) s = _settings;
         var now = Now;
-        var input = SegmentInput.From(_monitor.Current, s.Unit) with
-        {
-            Clock24h = s.Clock24h,
-            WeekStartsSunday = s.WeekStartsSunday,
-            MemoryRatio = s.MemoryRatio,
-        };
+        var input = BuildInput(s);
         if (Layout is Lc1Layout lc1) lc1.SubMode = s.SubMode;
 
         int page;
         lock (_gate)
         {
             if (!IsEligible(s, input, _page)) { _page = NextEligiblePage(s, input); _pageStartedAt = now; }
-            else if (now - _pageStartedAt >= s.PageSeconds) { _page = NextEligiblePage(s, input); _pageStartedAt = now; }
+            else if (now - _pageStartedAt >= PageDuration(s, input, _page)) { _page = NextEligiblePage(s, input); _pageStartedAt = now; }
             page = _page;
+            if (IsTextPage(page)) input = input with { ScrollStep = (int)Math.Floor((now - _pageStartedAt) * s.ScrollSpeed) };
         }
 
         var frame = EffectEngine.Render(Layout, s, input, now, page);
@@ -165,6 +179,7 @@ public sealed class LedController : IAsyncDisposable
         if (page < 0 || page >= Layout.Pages.Count) return false;
         var p = Layout.Pages[page];
         if (s.EnabledPages.Count > 0 && !s.EnabledPages.Contains(p.Id)) return false;
+        if (p.SkipWhenUnavailable && !p.IsAvailable(input)) return false;
         return !s.SkipUnavailablePages || p.IsAvailable(input) || !AnyAvailable(s, input);
     }
 

@@ -15,7 +15,23 @@ The application runs as a standard user by default and installs no services and 
 
 ## Why administrator rights for CPU temperature?
 
-CPU temperature lives in model-specific registers, and motherboard fans in the Super I/O chip. Only kernel-mode code can read these. Since Windows 11 24H2 the old WinRing0 driver is blocked as vulnerable. LibreHardwareMonitor now uses **PawnIO**, a signed driver that runs small verified modules. This application does not bundle or install PawnIO; install it yourself from its website if you want these sensors.
+CPU temperature lives in model-specific registers, and motherboard fans in the Super I/O chip. Only kernel-mode code can read these. Since Windows 11 24H2 the old WinRing0 driver is blocked as vulnerable. LibreHardwareMonitor now uses **PawnIO**, a signed driver that runs small verified modules.
+
+## Installing PawnIO
+
+PawnIO is not bundled with this application (its installer is freeware by namazso, not open source). There are two ways to install it:
+
+- **From the app:** *Hardware Monitor → Install PawnIO driver* (also in *Settings*). Nothing happens until you confirm. The app then:
+  1. downloads the official PawnIO 2.2.0 installer from the publisher's GitHub release (`github.com/namazso/PawnIO.Setup`);
+  2. checks its size and SHA-256 (`1f519a22e47187f70a1379a48ca604981c4fcf694f4e65b734aaa74a9fba3032`, the same value GitHub and winget publish), and deletes it without running it if either differs;
+  3. runs it with its unattended switches (`-install -silent`). Windows asks for administrator permission; declining changes nothing. The file stays locked against changes until the installer finishes, then it is deleted.
+
+  If the installer reports that Windows must restart, restart before continuing.
+- **Yourself:** download it from [pawnio.eu](https://pawnio.eu), or run `winget install namazso.PawnIO`.
+
+To remove PawnIO, use Windows *Settings → Apps → Installed apps → PawnIO*. Uninstalling this application leaves PawnIO installed, because other programs (LibreHardwareMonitor, FanControl and others) may use it.
+
+After installing PawnIO, the app still needs administrator rights to use it (next section).
 
 ## Running with full sensor access
 

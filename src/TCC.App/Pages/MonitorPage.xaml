@@ -13,9 +13,10 @@
             </StackPanel>
 
             <InfoBar x:Name="AccessBar" IsClosable="False" Severity="Informational" Title="Some sensors need full sensor access">
-                <InfoBar.ActionButton>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+                    <Button x:Name="InstallDriverButton" Content="Install PawnIO driver" Style="{StaticResource AccentButtonStyle}" Click="InstallDriver_Click" />
                     <Button x:Name="ElevateButton" Content="Restart with full sensor access" Click="Elevate_Click" />
-                </InfoBar.ActionButton>
+                </StackPanel>
             </InfoBar>
             <StackPanel x:Name="NotesPanel" Spacing="6" />
 

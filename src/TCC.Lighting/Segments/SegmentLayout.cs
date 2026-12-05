@@ -3,7 +3,13 @@ using TCC.Protocols.Led;
 namespace TCC.Lighting.Segments;
 
 /// <summary>A page of a rotating segment display (e.g. "CPU temperature").</summary>
-public sealed record DisplayPage(string Id, string Name, Func<SegmentInput, bool> IsAvailable);
+/// <param name="SkipWhenUnavailable">Never shown while unavailable, even when the user turned off skipping (an empty
+/// message has nothing to show, unlike a missing sensor, which shows dashes).</param>
+public sealed record DisplayPage(string Id, string Name, Func<SegmentInput, bool> IsAvailable, bool SkipWhenUnavailable = false)
+{
+    /// <summary>Id of the scrolling-text page on layouts that support it (<see cref="SegmentLayout.TextCells"/> &gt; 0).</summary>
+    public const string TextPageId = "text";
+}
 
 /// <summary>
 /// A host-defined lighting zone: a set of LEDs that shares one effect configuration.
@@ -21,6 +27,10 @@ public abstract class SegmentLayout
     public abstract LedStyle Style { get; }
     public abstract int LedCount { get; }
     public virtual bool HasDigits => true;
+
+    /// <summary>Characters visible at once when scrolling text; 0 = the layout has no scrolling-text page.</summary>
+    public virtual int TextCells => 0;
+
     public abstract IReadOnlyList<DisplayPage> Pages { get; }
     public abstract IReadOnlyList<LightingZoneDef> Zones { get; }
 
@@ -42,6 +52,10 @@ public abstract class SegmentLayout
     protected static readonly Func<SegmentInput, bool> HasGpuTemp = i => i.GpuTemp is not null;
     protected static readonly Func<SegmentInput, bool> HasGpuLoad = i => i.GpuLoad is not null;
     protected static readonly Func<SegmentInput, bool> Always = _ => true;
+    protected static readonly Func<SegmentInput, bool> HasText = i => !string.IsNullOrWhiteSpace(i.ScrollText);
+
+    /// <summary>The scrolling-text page, appended to the pages of layouts that support it.</summary>
+    protected static DisplayPage TextPage { get; } = new(DisplayPage.TextPageId, "Scrolling text", HasText, SkipWhenUnavailable: true);
 }
 
 /// <summary>Registry of layouts by style.</summary>
@@ -83,6 +97,7 @@ public sealed class MagicQubeLayout : SegmentLayout
 
     public override LedStyle Style => LedStyle.MagicQube;
     public override int LedCount => 65;
+    public override int TextCells => 2;
 
     public override IReadOnlyList<DisplayPage> Pages { get; } =
     [
@@ -90,6 +105,7 @@ public sealed class MagicQubeLayout : SegmentLayout
         new("gpu-temp", "GPU temperature", HasGpuTemp),
         new("gpu-load", "GPU load", HasGpuLoad),
         new("cpu-load", "CPU load", HasCpuLoad),
+        TextPage,
     ];
 
     public override IReadOnlyList<LightingZoneDef> Zones { get; } =
@@ -102,25 +118,36 @@ public sealed class MagicQubeLayout : SegmentLayout
     public override bool[] Render(SegmentInput input, int page)
     {
         var mask = new bool[LedCount];
-        var (value, indicator) = (page % 4) switch
+        foreach (var i in Border) mask[i] = true;
+        var id = Pages[((page % Pages.Count) + Pages.Count) % Pages.Count].Id;
+
+        if (id == DisplayPage.TextPageId)
         {
-            0 => (input.Temp(input.CpuTemp), IndCpuTemp),
-            1 => (input.Temp(input.GpuTemp), IndGpuTemp),
-            2 => (input.GpuLoad, IndGpuLoad),
+            // No indicator: the pairs label sensor readings, and the text is not one.
+            var window = SegmentText.Window(input.ScrollText, TextCells, input.ScrollStep);
+            EncodeQube(SegmentText.SegmentsFor(window[0]), 21, mask);
+            EncodeQube(SegmentText.SegmentsFor(window[1]), 0, mask);
+            return mask;
+        }
+
+        var (value, indicator) = id switch
+        {
+            "cpu-temp" => (input.Temp(input.CpuTemp), IndCpuTemp),
+            "gpu-temp" => (input.Temp(input.GpuTemp), IndGpuTemp),
+            "gpu-load" => (input.GpuLoad, IndGpuLoad),
             _ => (input.CpuLoad, IndCpuLoad),
         };
         foreach (var i in indicator) mask[i] = true;
 
         var text = SevenSegment.Format(value, 2);
-        EncodeQube(text[0], 21, mask);
-        EncodeQube(text[1], 0, mask);
-        foreach (var i in Border) mask[i] = true;
+        EncodeQube(SevenSegment.SegmentsFor(text[0]), 21, mask);
+        EncodeQube(SevenSegment.SegmentsFor(text[1]), 0, mask);
         return mask;
     }
 
-    private static void EncodeQube(char c, int baseLed, bool[] mask)
+    private static void EncodeQube(string segments, int baseLed, bool[] mask)
     {
-        foreach (var seg in SevenSegment.SegmentsFor(c))
+        foreach (var seg in segments)
         {
             var pos = Wire.IndexOf(seg);
             for (var k = 0; k < 3; k++) mask[baseLed + pos * 3 + k] = true;

@@ -28,6 +28,12 @@ public sealed record SegmentInput
     public bool WeekStartsSunday { get; init; }
     public int MemoryRatio { get; init; } = 2;
 
+    /// <summary>Message for the scrolling-text page (already cleaned); empty = no text page.</summary>
+    public string ScrollText { get; init; } = "";
+
+    /// <summary>Scroll position of the text page, in characters since the page started.</summary>
+    public int ScrollStep { get; init; }
+
     public static SegmentInput From(HardwareSnapshot s, TemperatureUnit unit) => new()
     {
         CpuTemp = s.Get(MetricId.CpuTemperature),

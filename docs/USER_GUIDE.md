@@ -41,6 +41,7 @@ Pick a device at the top right. The preview on the left mirrors exactly what is 
 
   If the linked sensor is unavailable (for example, CPU temperature without full sensor access), a warning appears and the zone shows its static colour rather than a guessed value.
 - **Digital display** (models with digits): choose which readings appear (CPU/GPU temperature, load, clock, power…) and how many seconds each page stays. *Skip unavailable* jumps over readings that have no sensor. *Next page* advances immediately. The Home and Lighting pages name the reading currently on the digits. On the Magic Qube one indicator pair lights for each reading (CPU temperature, GPU temperature, GPU load, CPU load), and the preview shows which pair. To show a single reading all the time, leave only that one ticked.
+- **Scrolling text** (Magic Qube): type a message under *Scrolling text* and it runs across the two digits like a scrolling LED sign, as one page of the rotation. It scrolls once, then the readings continue. To show only the text, untick the readings. *Scroll speed* sets the characters per second. The digits are seven-segment shapes, so most letters read well (A, b, C, d, E, F, H, L, P, S, U, Y…), while K, M, V, W and X are approximations. Characters with no shape, such as `!` or `%`, show as a gap. Accents are dropped (É → E). The border keeps its effect; the indicator dots stay dark, because the text is not a sensor reading.
 
 ## LCD Studio
 
@@ -67,7 +68,9 @@ Cards with a live preview of every theme at the selected panel's resolution.
 
 ## Hardware Monitor
 
-Cards for CPU, GPU, RAM, storage and fans, each with a 60-second sparkline and the sensor's source. Unavailable sensors are greyed out and marked *Unavailable on this system*. The notes above the cards say why, and what would make them available. Below the cards, the *All sensors* list shows every raw sensor reported by LibreHardwareMonitor and Windows, with a filter box.
+Cards for CPU, GPU, RAM, storage and fans, each with a 60-second sparkline and the sensor's source. Unavailable sensors are greyed out and marked *Unavailable on this system*. The notes above the cards say why, and what would make them available.
+
+CPU temperature, CPU power and motherboard fans need two things: the PawnIO driver and administrator rights. The bar at the top offers both steps. *Install PawnIO driver* explains what will happen, downloads the official installer, checks it, and runs it after Windows asks for permission (details in [DRIVERS_AND_PERMISSIONS.md](DRIVERS_AND_PERMISSIONS.md)). *Restart with full sensor access* then restarts the app with administrator rights. Below the cards, the *All sensors* list shows every raw sensor reported by LibreHardwareMonitor and Windows, with a filter box.
 
 ## Fan Control
 
@@ -132,7 +135,7 @@ Left-click opens the window. Right-click for: Open, Profile ▸ (switch profile)
 | LED controller shows *Connected* but the LEDs do nothing | Close TRCC; *Device Manager → Reconnect*. If it was freshly plugged in, wait 2 seconds. |
 | *Identified from cache* | Normal. The controller may answer the identification request only once per power cycle, so the stored result is used. |
 | Wrong layout on the digits | *Device Manager → Model override*, then report the PM byte shown in Details. |
-| CPU temperature `--` | Install PawnIO and use *Restart with full sensor access*. |
+| CPU temperature `--` | *Hardware Monitor → Install PawnIO driver*, then *Restart with full sensor access*. |
 | LCD listed but *driver not suitable* | Its WinUSB driver binding is missing; this app does not install drivers. |
 | LCD SCSI panel *needs administrator rights* | Restart with full sensor access. |
 | Anything else | *Diagnostics → Create support bundle* and attach it to a bug report. |

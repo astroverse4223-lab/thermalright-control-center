@@ -69,6 +69,12 @@ public sealed class LedDeviceSettings
     /// <summary>Skip pages whose metric is unavailable on this PC (e.g. CPU temperature without driver access).</summary>
     public bool SkipUnavailablePages { get; set; } = true;
 
+    /// <summary>Message for the scrolling-text page (layouts with <c>TextCells</c> &gt; 0). Empty = page skipped.</summary>
+    public string ScrollText { get; set; } = "";
+
+    /// <summary>Scrolling speed in characters per second.</summary>
+    public double ScrollSpeed { get; set; } = 3;
+
     public bool Clock24h { get; set; } = true;
     public bool WeekStartsSunday { get; set; }
     public int MemoryRatio { get; set; } = 2;
@@ -94,6 +100,8 @@ public sealed class LedDeviceSettings
     {
         Brightness = Math.Clamp(Brightness, 0, 100);
         PageSeconds = Math.Clamp(PageSeconds is double.NaN ? 3 : PageSeconds, 1, 60);
+        ScrollText = SegmentText.Clean(ScrollText);
+        ScrollSpeed = Math.Clamp(ScrollSpeed is double.NaN ? 3 : ScrollSpeed, 0.5, 10);
         MemoryRatio = MemoryRatio is 1 or 2 or 4 ? MemoryRatio : 2;
         Global ??= new ZoneLighting();
         Global.Normalize();

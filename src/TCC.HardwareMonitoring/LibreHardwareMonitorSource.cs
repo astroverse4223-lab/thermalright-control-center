@@ -215,7 +215,7 @@ public sealed class LibreHardwareMonitorSource(ILogger<LibreHardwareMonitorSourc
                 IsElevated
                     ? "Not readable: the PawnIO kernel driver used by LibreHardwareMonitor is not installed."
                     : "Not readable without administrator rights (CPU registers need a signed kernel driver).",
-                "Install PawnIO (https://pawnio.eu), then enable \"Full sensor access\" in Settings to run with administrator rights."));
+                "Install PawnIO (Hardware Monitor → Install PawnIO driver), then restart with full sensor access."));
         }
         if (!b.Has(MetricId.CpuFan) && !b.Has(MetricId.SystemFan) && !b.Has(MetricId.PumpFan))
         {

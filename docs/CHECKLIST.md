@@ -42,8 +42,11 @@ Development PC: Intel i9-9900K, RTX 3060 Ti, ASUS TUF Z390-PRO GAMING, Windows 1
 - ✅ Magic Qube segment renderer with rotating metric pages (streaming verified on hardware, 0 errors)
 - 🟡 Other LED layouts (AX120, PA120, AK120, LC1, LC2, LF8/10/11/12/13/15/25, CZ1): implemented, unverified
 - ✅ Visual confirmation by the owner that the Magic Qube's LED output looks correct (2026-12-05)
+- ✅ Scrolling text on the Magic Qube: a marquee across the two digits as a rotation page lasting one pass, with speed and a seven-segment alphabet. Tested (steps, timing, rotation, settings) and streamed live to the cube with the app preview checked frame by frame. It reuses the digit segment mapping the owner confirmed; the letters themselves have not yet been checked by eye on the cube
+- ✅ Home and Lighting pages name the reading currently on the digits (verified with the cube)
 - ✅ Fan control safety design: global + per-channel opt-in, write test, elevation, GPU excluded, emergency 100 %, ramp/hysteresis, pump floor, BIOS restore on exit/crash/suspend/sensor loss, kill marker
 - ❌ Fan curves on real headers: no writable interface on this PC without admin + PawnIO (read-only mode verified)
+- 🟡 PawnIO driver installation on request (*Hardware Monitor → Install PawnIO driver*): the real download of the official 2.2.0 installer through the app's code was verified (size, SHA-256, valid namazso signature); exit-code handling, declined prompt, tampered file and file locking are tested with a stand-in installer. The actual install has not been run on this PC (it needs the owner's approval in the Windows prompt)
 
 ## Phase 6: Application experience
 - ✅ All 10 pages (Home, Device Manager, LCD Studio, Theme Library, Hardware Monitor, RGB Lighting, Fan Control, Profiles, Settings, Diagnostics); screenshots checked on real hardware and with the simulator
@@ -70,14 +73,14 @@ Development PC: Intel i9-9900K, RTX 3060 Ti, ASUS TUF Z390-PRO GAMING, Windows 1
 - ⬜ Code signing (needs a certificate; unsigned builds show a SmartScreen warning)
 
 ## Tests
-Latest run (`dotnet test ThermalrightControlCenter.slnx`, 2026-12-05): **776 passed, 0 failed, 2 skipped**. No test touches real USB devices; they use simulated firmware, scripted transports and fake scanners.
+Latest run (`dotnet test ThermalrightControlCenter.slnx`, 2026-12-05): **831 passed, 0 failed, 2 skipped**. No test touches real USB devices; they use simulated firmware, scripted transports and fake scanners.
 
 | Project | Passed | Skipped | Covers |
 |---|---|---|---|
-| TCC.Core.Tests | 236 | 0 | colour, USB ids, device catalog, seven-segment encoding, all 13 layouts, effects, metric formatting, history |
+| TCC.Core.Tests | 271 | 0 | colour, USB ids, device catalog, seven-segment encoding and scrolling text, all 13 layouts, effects, metric formatting, history |
 | TCC.Protocols.Tests | 284 | 0 | LED handshake/identification/cache, packets and chunking, command queue; LCD SCSI/HID2/F5/LY/RGB565/JPEG |
 | TCC.Device.Tests | 20 | 0 | HidLedDevice end to end over simulated firmware, unplug/reconnect, DeviceManager with simulator |
-| TCC.Integration.Tests | 236 | 2 | composition, themes and import security, starter themes, fan engine/controller, automation, profiles, settings, diagnostics redaction, runtime wiring with simulated devices |
+| TCC.Integration.Tests | 256 | 2 | composition, themes and import security, starter themes, fan engine/controller, automation, profiles, settings, diagnostics redaction, scrolling-text timing, PawnIO download/verification/install flow (stand-in installer), runtime wiring with simulated devices |
 
 Skipped on purpose:
 - A time rule with start = end: currently never matches ("all day" or "never" is a product decision).

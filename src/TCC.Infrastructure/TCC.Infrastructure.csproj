@@ -11,4 +11,7 @@
     <PackageReference Include="Serilog.Extensions.Logging" />
     <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TCC.Integration.Tests" />
+  </ItemGroup>
 </Project>

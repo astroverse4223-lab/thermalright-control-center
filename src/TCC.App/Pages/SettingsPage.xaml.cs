@@ -43,9 +43,9 @@ public sealed partial class SettingsPage : TccPage
         DataText.Text = $"Settings: {paths.Roaming}\nLogs and caches: {paths.Local}\nMode: {(paths.IsPortable ? "portable (data next to the executable)" : "installed")}. " +
                         "Settings are kept outside the program folder, so updates and reinstalls preserve them.";
         ElevateButton.Visibility = Elevation.IsElevated ? Visibility.Collapsed : Visibility.Visible;
-        ElevationText.Text = Elevation.IsElevated
-            ? $"Running with administrator rights · PawnIO driver {(Elevation.IsPawnIoInstalled ? "installed" : "not installed")}"
-            : "Running with standard rights (recommended unless you need CPU temperature or fan control).";
+        InstallDriverButton.Visibility = Elevation.IsPawnIoInstalled ? Visibility.Collapsed : Visibility.Visible;
+        ElevationText.Text = $"{(Elevation.IsElevated ? "Running with administrator rights" : "Running with standard rights")} · " +
+                             $"PawnIO driver {(Elevation.IsPawnIoInstalled ? "installed" : "not installed")}. CPU temperature and fan control need both.";
         AboutText.Text = $"{ProductInfo.ProductName} {ProductInfo.Version}\n" +
                          "An independent, open-source control application for Thermalright coolers and displays. Not affiliated with or endorsed by Thermalright.\n" +
                          "Device protocols are based on the reverse-engineering work of the thermalright-trcc-linux project (GPL-3.0). " +
@@ -145,6 +145,12 @@ public sealed partial class SettingsPage : TccPage
         if (_loading) return;
         LoggingSetup.SetVerbose(VerboseToggle.IsOn);
         App.Core.Settings.Update("logging", s => s.VerboseLogging = VerboseToggle.IsOn);
+    }
+
+    private async void InstallDriver_Click(object sender, RoutedEventArgs e)
+    {
+        await PawnIoDialog.ShowAsync(XamlRoot);
+        InstallDriverButton.Visibility = Elevation.IsPawnIoInstalled ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private async void Elevate_Click(object sender, RoutedEventArgs e)

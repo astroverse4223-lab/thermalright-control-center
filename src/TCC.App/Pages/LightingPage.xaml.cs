@@ -18,6 +18,7 @@ public sealed partial class LightingPage : TccPage
     private string _zoneId = "";
     private string _sessionsSig = "";
     private bool _loading;
+    private CheckBox? _textPageCheck;
 
     public LightingPage()
     {
@@ -199,6 +200,7 @@ public sealed partial class LightingPage : TccPage
         }
 
         // Segment display
+        _textPageCheck = null;
         if (layout.HasDigits)
         {
             p.Children.Add(Header("Digital display"));
@@ -213,15 +215,16 @@ public sealed partial class LightingPage : TccPage
                 if (layout.Pages.Count > 1)
                 {
                     p.Children.Add(Caption("Pages in rotation"));
-                    var input = SegmentInput.From(App.Core.Monitor.Current, _settings.Unit);
+                    var input = SegmentInput.From(App.Core.Monitor.Current, _settings.Unit) with { ScrollText = _settings.ScrollText };
                     foreach (var page in layout.Pages)
                     {
                         var available = page.IsAvailable(input);
                         var cb = new CheckBox
                         {
-                            Content = page.Name + (available ? "" : " — sensor unavailable"),
+                            Content = page.Name + (available ? "" : page.Id == DisplayPage.TextPageId ? " — type a message below" : " — sensor unavailable"),
                             IsChecked = _settings.EnabledPages.Count == 0 || _settings.EnabledPages.Contains(page.Id),
                         };
+                        if (page.Id == DisplayPage.TextPageId) _textPageCheck = cb;
                         cb.Click += (_, _) =>
                         {
                             var all = layout.Pages.Select(x => x.Id).ToList();
@@ -238,8 +241,48 @@ public sealed partial class LightingPage : TccPage
                     skip.Toggled += (_, _) => { _settings.SkipUnavailablePages = skip.IsOn; Save(); };
                     p.Children.Add(skip);
                 }
+                if (layout.TextCells > 0) AddScrollingText(p);
             }
         }
+    }
+
+    private void AddScrollingText(StackPanel p)
+    {
+        p.Children.Add(Header("Scrolling text"));
+        var box = new TextBox
+        {
+            Header = "Message",
+            PlaceholderText = "e.g. GAME ON",
+            Text = _settings.ScrollText,
+            MaxLength = SegmentText.MaxLength,
+        };
+        var note = Caption("");
+        void Describe()
+        {
+            var text = _settings.ScrollText;
+            var gaps = text.Where(c => !SegmentText.CanShow(c)).Distinct().ToArray();
+            var pageOn = _settings.EnabledPages.Count == 0 || _settings.EnabledPages.Contains(DisplayPage.TextPageId);
+            note.Text =
+                (string.IsNullOrWhiteSpace(text)
+                    ? "Type a message and it scrolls across the digits as one page of the rotation. Untick the readings above to show only the text."
+                    : $"One pass takes {SegmentText.Steps(text, _session!.Layout.TextCells) / _settings.ScrollSpeed:0.#} s." +
+                      (pageOn ? "" : " Tick “Scrolling text” above to show it."))
+                + " Letters use seven-segment shapes, so K, M, V, W and X are approximations."
+                + (gaps.Length == 0 ? "" : $" Shown as a gap: {string.Join(" ", gaps)}");
+        }
+        box.TextChanged += (_, _) =>
+        {
+            _settings.ScrollText = box.Text;
+            Save();
+            Describe();
+            // Relabel in place: rebuilding the panel would take focus away from the box while typing.
+            if (_textPageCheck is not null)
+                _textPageCheck.Content = "Scrolling text" + (string.IsNullOrWhiteSpace(_settings.ScrollText) ? " — type a message below" : "");
+        };
+        p.Children.Add(box);
+        p.Children.Add(SliderRow("Scroll speed", _settings.ScrollSpeed, 1, 8, v => { _settings.ScrollSpeed = v; Save(); Describe(); }, " chars/s", 0.5));
+        Describe();
+        p.Children.Add(note);
     }
 
     private static string ModeLabel(LedEffectMode m) => m switch

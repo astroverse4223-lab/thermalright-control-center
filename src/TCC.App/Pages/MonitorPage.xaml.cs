@@ -71,11 +71,17 @@ public sealed partial class MonitorPage : TccPage
         var notes = monitor.AvailabilityNotes;
         var needsAccess = !snap.Has(MetricId.CpuTemperature) || notes.Any(n => n.Remedy?.Contains("administrator", StringComparison.OrdinalIgnoreCase) == true);
         AccessBar.IsOpen = needsAccess && snap.Timestamp != DateTimeOffset.MinValue;
-        AccessBar.Message = Elevation.IsElevated
-            ? (Elevation.IsPawnIoInstalled
-                ? "Running with administrator rights and PawnIO installed; the remaining sensors are not exposed by this hardware."
-                : "Running with administrator rights. CPU temperature, power and motherboard fans also need the PawnIO driver (https://pawnio.eu), which LibreHardwareMonitor uses for low-level sensor access.")
-            : "Windows only lets administrator-level drivers read CPU temperature/power and motherboard fan sensors. Restarting with full access shows a UAC prompt; you can also make it permanent in Settings → Start with Windows (with full sensor access).";
+        var pawnIo = Elevation.IsPawnIoInstalled;
+        AccessBar.Message = (Elevation.IsElevated, pawnIo) switch
+        {
+            (true, true) => "Running with administrator rights and PawnIO installed; the remaining sensors are not exposed by this hardware.",
+            (true, false) => "Running with administrator rights. CPU temperature, power and motherboard fans also need the PawnIO driver, which LibreHardwareMonitor uses for low-level sensor access.",
+            (false, false) => "Windows only lets programs with administrator rights and the PawnIO driver read CPU temperature/power and motherboard fans. " +
+                              "Install the driver once, then restart with full sensor access (Settings → Start with Windows can make that permanent).",
+            _ => "PawnIO is installed. Windows only lets programs with administrator rights use it: restart with full sensor access " +
+                 "(Settings → Start with Windows can make that permanent).",
+        };
+        InstallDriverButton.Visibility = pawnIo ? Visibility.Collapsed : Visibility.Visible;
         ElevateButton.Visibility = Elevation.IsElevated ? Visibility.Collapsed : Visibility.Visible;
 
         NotesPanel.Children.Clear();
@@ -108,6 +114,8 @@ public sealed partial class MonitorPage : TccPage
     }
 
     private void Filter_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => RefreshRaw(App.Core.Monitor.Current);
+
+    private async void InstallDriver_Click(object sender, RoutedEventArgs e) => await PawnIoDialog.ShowAsync(XamlRoot);
 
     private async void Elevate_Click(object sender, RoutedEventArgs e)
     {

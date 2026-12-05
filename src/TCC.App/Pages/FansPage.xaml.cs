@@ -53,7 +53,7 @@ public sealed partial class FansPage : TccPage
             SetStatus(InfoBarSeverity.Warning, "No writable fan interface found",
                 Elevation.IsPawnIoInstalled
                     ? "LibreHardwareMonitor found no controllable fan headers on this motherboard. Fans stay under BIOS control; use the BIOS fan settings instead."
-                    : "Install the PawnIO driver (https://pawnio.eu) so LibreHardwareMonitor can reach the motherboard's Super I/O controller.");
+                    : "Install the PawnIO driver (Hardware Monitor → Install PawnIO driver) so LibreHardwareMonitor can reach the motherboard's Super I/O controller.");
         else if (Fans.Controller.PreviousSessionNotRestored)
             SetStatus(InfoBarSeverity.Warning, "The previous session ended while controlling fans", "Restart Windows to guarantee BIOS defaults, or re-enable control below.");
         else

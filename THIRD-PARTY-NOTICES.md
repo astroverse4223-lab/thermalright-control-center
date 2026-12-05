@@ -51,4 +51,4 @@ Thermalright Control Center is licensed under the GNU General Public License v3.
 
 | Component | Notes |
 |---|---|
-| [PawnIO](https://pawnio.eu) | Signed kernel driver used by LibreHardwareMonitor for CPU temperature and motherboard (Super I/O) sensors. It is not bundled. The application only detects whether it is installed. |
+| [PawnIO](https://pawnio.eu) | Signed kernel driver by namazso, used by LibreHardwareMonitor for CPU temperature and motherboard (Super I/O) sensors. It is not bundled or redistributed. The application detects whether it is installed and, only when the user asks, downloads the official installer from the publisher's GitHub release and runs it after verifying its SHA-256. The installer's licence is the publisher's (freeware); the driver source is GPL-2.0. |

@@ -13,10 +13,11 @@
     <Company>TCC Project</Company>
     <Authors>TCC Project</Authors>
     <Copyright>Copyright (c) 2026 TCC Project. Licensed under GPL-3.0-or-later.</Copyright>
-    <Version>0.9.0</Version>
-    <AssemblyVersion>0.9.0.0</AssemblyVersion>
-    <FileVersion>0.9.0.0</FileVersion>
-    <InformationalVersion>0.9.0-preview</InformationalVersion>
+    <!-- Change only Version: the other version fields derive from it. -->
+    <Version>0.9.1</Version>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <InformationalVersion>$(Version)-preview</InformationalVersion>
 
     <!-- Target frameworks: pure logic is portable, Windows integration uses the Windows TFM. -->
     <PortableTfm>net10.0</PortableTfm>

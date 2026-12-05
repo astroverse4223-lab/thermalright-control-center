@@ -43,7 +43,8 @@ public class EffectEngineTests
     [InlineData(1, "GPU temperature")]
     [InlineData(2, "GPU load")]
     [InlineData(3, "CPU load")]
-    [InlineData(5, "GPU temperature")]
+    [InlineData(4, "Scrolling text")]
+    [InlineData(6, "GPU temperature")]
     public void PageName_NamesTheReadingOnTheDigits(int page, string expected) =>
         Assert.Equal(expected, EffectEngine.Render(Qube, Settings(LedEffectMode.Static), Input, 0, page).PageName);
 
