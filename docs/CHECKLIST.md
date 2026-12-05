@@ -70,11 +70,11 @@ Development PC: Intel i9-9900K, RTX 3060 Ti, ASUS TUF Z390-PRO GAMING, Windows 1
 - ⬜ Code signing (needs a certificate; unsigned builds show a SmartScreen warning)
 
 ## Tests
-Latest run (`dotnet test ThermalrightControlCenter.slnx`, 2026-12-05): **771 passed, 0 failed, 2 skipped**. No test touches real USB devices; they use simulated firmware, scripted transports and fake scanners.
+Latest run (`dotnet test ThermalrightControlCenter.slnx`, 2026-12-05): **776 passed, 0 failed, 2 skipped**. No test touches real USB devices; they use simulated firmware, scripted transports and fake scanners.
 
 | Project | Passed | Skipped | Covers |
 |---|---|---|---|
-| TCC.Core.Tests | 231 | 0 | colour, USB ids, device catalog, seven-segment encoding, all 13 layouts, effects, metric formatting, history |
+| TCC.Core.Tests | 236 | 0 | colour, USB ids, device catalog, seven-segment encoding, all 13 layouts, effects, metric formatting, history |
 | TCC.Protocols.Tests | 284 | 0 | LED handshake/identification/cache, packets and chunking, command queue; LCD SCSI/HID2/F5/LY/RGB565/JPEG |
 | TCC.Device.Tests | 20 | 0 | HidLedDevice end to end over simulated firmware, unplug/reconnect, DeviceManager with simulator |
 | TCC.Integration.Tests | 236 | 2 | composition, themes and import security, starter themes, fan engine/controller, automation, profiles, settings, diagnostics redaction, runtime wiring with simulated devices |

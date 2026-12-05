@@ -38,7 +38,7 @@ public sealed partial class LightingPage : TccPage
         if (_session is not null)
         {
             var last = _session.Controller.LastFrame;
-            PageText.Text = last is null || !_settings.ShowMetrics || !_session.Layout.HasDigits ? "" : $"Showing: {last.PageName}";
+            PageText.Text = string.IsNullOrEmpty(last?.PageName) ? "" : $"Showing: {last.PageName}";
             DeviceInfo.Text = DeviceDescription(_session);
         }
     }

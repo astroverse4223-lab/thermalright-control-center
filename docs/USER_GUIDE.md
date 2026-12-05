@@ -40,7 +40,7 @@ Pick a device at the top right. The preview on the left mirrors exactly what is 
   - *Off*: zone dark.
 
   If the linked sensor is unavailable (for example, CPU temperature without full sensor access), a warning appears and the zone shows its static colour rather than a guessed value.
-- **Digital display** (models with digits): choose which readings appear (CPU/GPU temperature, load, clock, power…) and how many seconds each page stays. *Skip unavailable* jumps over readings that have no sensor. *Next page* advances immediately.
+- **Digital display** (models with digits): choose which readings appear (CPU/GPU temperature, load, clock, power…) and how many seconds each page stays. *Skip unavailable* jumps over readings that have no sensor. *Next page* advances immediately. The Home and Lighting pages name the reading currently on the digits. On the Magic Qube one indicator pair lights for each reading (CPU temperature, GPU temperature, GPU load, CPU load), and the preview shows which pair. To show a single reading all the time, leave only that one ticked.
 
 ## LCD Studio
 

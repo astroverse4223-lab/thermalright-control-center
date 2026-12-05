@@ -36,11 +36,13 @@ public static class EffectEngine
     public static LedFrame Render(SegmentLayout layout, LedDeviceSettings settings, SegmentInput input, double timeSeconds, int page)
     {
         var colors = new Rgb[layout.LedCount];
-        var lit = settings.ShowMetrics && layout.HasDigits ? layout.Render(input, page) : Enumerable.Repeat(true, layout.LedCount).ToArray();
-        var pageName = layout.Pages.Count > 0 ? layout.Pages[page % layout.Pages.Count].Name : "";
+        var showsReading = settings.ShowMetrics && layout.HasDigits;
+        var lit = showsReading ? layout.Render(input, page) : Enumerable.Repeat(true, layout.LedCount).ToArray();
+        // The reading on the digits, for UI captions; empty when the digits show no reading.
+        var pageName = showsReading && layout.Pages.Count > 0 ? layout.Pages[page % layout.Pages.Count].Name : "";
 
         if (!settings.Enabled)
-            return new LedFrame(colors, new bool[layout.LedCount], page, pageName, DateTimeOffset.Now);
+            return new LedFrame(colors, new bool[layout.LedCount], page, "", DateTimeOffset.Now);
 
         foreach (var zone in layout.Zones)
         {

@@ -126,9 +126,12 @@ public sealed partial class HomePage : TccPage
             _ledSession = led;
             LedPreview.SetLayout(led?.Layout);
         }
+        // Name the reading on the digits: the display rotates through several, and a bare "33" is easily misread.
+        var reading = led?.Controller.LastFrame?.PageName;
         LedCaption.Text = led is null
             ? "No LED device connected."
-            : $"{led.Name} · {(led.IsConnected ? "live" : "device offline — preview only")}";
+            : $"{led.Name} · {(led.IsConnected ? "live" : "device offline — preview only")}"
+              + (string.IsNullOrEmpty(reading) ? "" : $" · showing {reading}");
 
         var lcd = App.Core.Lcd.Sessions.FirstOrDefault();
         if (!ReferenceEquals(lcd, _lcdSession))

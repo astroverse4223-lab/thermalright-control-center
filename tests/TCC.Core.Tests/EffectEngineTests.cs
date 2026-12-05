@@ -35,7 +35,17 @@ public class EffectEngineTests
         var frame = EffectEngine.Render(Qube, Settings(LedEffectMode.Static, showMetrics: false), Input, 0, 0);
         Assert.All(frame.Lit, Assert.True);
         Assert.All(frame.Colors, c => Assert.Equal(new Rgb(200, 100, 50), c));
+        Assert.Equal("", frame.PageName); // no reading on the digits, so the UI must not name one
     }
+
+    [Theory]
+    [InlineData(0, "CPU temperature")]
+    [InlineData(1, "GPU temperature")]
+    [InlineData(2, "GPU load")]
+    [InlineData(3, "CPU load")]
+    [InlineData(5, "GPU temperature")]
+    public void PageName_NamesTheReadingOnTheDigits(int page, string expected) =>
+        Assert.Equal(expected, EffectEngine.Render(Qube, Settings(LedEffectMode.Static), Input, 0, page).PageName);
 
     [Theory]
     [InlineData(100, 100, 200, 100, 50)]
@@ -58,6 +68,7 @@ public class EffectEngineTests
         var frame = EffectEngine.Render(Qube, s, Input, 12.3, 1);
         Assert.All(frame.Colors, c => Assert.Equal(Rgb.Black, c));
         Assert.All(frame.Lit, Assert.False);
+        Assert.Equal("", frame.PageName);
     }
 
     [Fact]
