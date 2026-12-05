@@ -94,8 +94,10 @@ if (-not $SkipMsi) {
 }
 
 Write-Host '==> Checksums' -ForegroundColor Cyan
-Get-ChildItem $artifacts -File | Where-Object Extension -in '.zip', '.msi', '.exe' | ForEach-Object {
+# LF line endings and no BOM, so `sha256sum -c SHA256SUMS.txt` works on Linux/macOS as well as in Git Bash.
+$sums = Get-ChildItem $artifacts -File | Where-Object Extension -in '.zip', '.msi', '.exe' | ForEach-Object {
     "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name
-} | Set-Content (Join-Path $artifacts 'SHA256SUMS.txt')
+}
+[IO.File]::WriteAllText((Join-Path $artifacts 'SHA256SUMS.txt'), (($sums -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
 
 Get-ChildItem $artifacts -File | Format-Table Name, @{ n = 'Size (MB)'; e = { [math]::Round($_.Length / 1MB, 1) } } -AutoSize
