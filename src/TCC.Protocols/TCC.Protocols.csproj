@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(PortableTfm)</TargetFramework>
+    <RootNamespace>TCC.Protocols</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TCC.Core\TCC.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TCC.Protocols.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:TccPage
+    x:Class="TCC.App.Pages.ProfilesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TCC.App.Pages">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,24,32,32" Spacing="16" MaxWidth="1300">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="Profiles" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0"
+                               Text="A profile stores lighting, LCD content and fan curves. Activating one applies it to every connected device." />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <Button Click="SaveCurrent_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE74E;" FontSize="14" /><TextBlock Text="Save current as profile" /></StackPanel>
+                    </Button>
+                    <Button Click="Import_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE8B5;" FontSize="14" /><TextBlock Text="Import" /></StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <ItemsRepeater x:Name="ProfileCards">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="280" MinItemHeight="150" MinColumnSpacing="12" MinRowSpacing="12" ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+            </ItemsRepeater>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Automation" Style="{StaticResource SectionHeaderStyle}" />
+                            <TextBlock Style="{StaticResource CaptionStyle}" Text="Rules are checked every 5 seconds. The first matching rule wins; when no rule matches, your manually selected profile returns." />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="AutomationToggle" HorizontalAlignment="Right" OnContent="Enabled" OffContent="Disabled" Toggled="AutomationToggle_Toggled" />
+                    </Grid>
+                    <TextBlock x:Name="AutomationStatus" Foreground="{StaticResource AccentBlueBrush}" />
+                    <StackPanel x:Name="Rules" Spacing="10" />
+                    <Button Content="Add rule" Click="AddRule_Click" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</local:TccPage>

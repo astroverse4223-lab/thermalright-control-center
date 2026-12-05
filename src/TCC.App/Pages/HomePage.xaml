@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:TccPage
+    x:Class="TCC.App.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TCC.App.Pages"
+    xmlns:controls="using:TCC.App.Controls">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,24,32,32" Spacing="16" MaxWidth="1400">
+            <StackPanel>
+                <TextBlock Text="Home" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitleStyle}" Margin="0" />
+            </StackPanel>
+
+            <StackPanel x:Name="Notices" Spacing="8" />
+
+            <Grid ColumnSpacing="16" RowSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Devices -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="8">
+                        <Grid>
+                            <TextBlock Text="Devices" Style="{StaticResource SectionHeaderStyle}" />
+                            <HyperlinkButton Content="Manage" HorizontalAlignment="Right" Padding="4,0" Click="ManageDevices_Click" />
+                        </Grid>
+                        <StackPanel x:Name="DeviceList" Spacing="6" />
+                    </StackPanel>
+                </Border>
+
+                <!-- CPU -->
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="CPU" Style="{StaticResource SectionHeaderStyle}" />
+                        <TextBlock x:Name="CpuName" Style="{StaticResource CaptionStyle}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                        <Grid ColumnSpacing="12" Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.3*" /></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="40">
+                                    <TextBlock x:Name="CpuTemp" Style="{StaticResource MetricValueStyle}" />
+                                </Viewbox>
+                                <TextBlock Text="Temperature" Style="{StaticResource CaptionStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="40">
+                                    <TextBlock x:Name="CpuLoad" Style="{StaticResource MetricValueStyle}" />
+                                </Viewbox>
+                                <TextBlock Text="Usage" Style="{StaticResource CaptionStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="40">
+                                    <TextBlock x:Name="CpuClock" Style="{StaticResource MetricValueStyle}" />
+                                </Viewbox>
+                                <TextBlock Text="Clock" Style="{StaticResource CaptionStyle}" />
+                            </StackPanel>
+                        </Grid>
+                        <controls:Sparkline x:Name="CpuSpark" Height="44" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- GPU -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="GPU" Style="{StaticResource SectionHeaderStyle}" />
+                        <TextBlock x:Name="GpuName" Style="{StaticResource CaptionStyle}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                        <Grid ColumnSpacing="12" Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.3*" /></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="40">
+                                    <TextBlock x:Name="GpuTemp" Style="{StaticResource MetricValueStyle}" />
+                                </Viewbox>
+                                <TextBlock Text="Temperature" Style="{StaticResource CaptionStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="40">
+                                    <TextBlock x:Name="GpuLoad" Style="{StaticResource MetricValueStyle}" />
+                                </Viewbox>
+                                <TextBlock Text="Usage" Style="{StaticResource CaptionStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="40">
+                                    <TextBlock x:Name="GpuPower" Style="{StaticResource MetricValueStyle}" />
+                                </Viewbox>
+                                <TextBlock Text="Power" Style="{StaticResource CaptionStyle}" />
+                            </StackPanel>
+                        </Grid>
+                        <controls:Sparkline x:Name="GpuSpark" Height="44" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Lighting preview -->
+                <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="8">
+                        <Grid>
+                            <TextBlock Text="Lighting" Style="{StaticResource SectionHeaderStyle}" />
+                            <HyperlinkButton Content="Edit" HorizontalAlignment="Right" Padding="4,0" Click="EditLighting_Click" />
+                        </Grid>
+                        <TextBlock x:Name="LedCaption" Style="{StaticResource CaptionStyle}" />
+                        <controls:LedPreviewControl x:Name="LedPreview" Height="190" />
+                    </StackPanel>
+                </Border>
+
+                <!-- LCD preview -->
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="8">
+                        <Grid>
+                            <TextBlock Text="LCD" Style="{StaticResource SectionHeaderStyle}" />
+                            <HyperlinkButton Content="Open studio" HorizontalAlignment="Right" Padding="4,0" Click="OpenStudio_Click" />
+                        </Grid>
+                        <TextBlock x:Name="LcdCaption" Style="{StaticResource CaptionStyle}" />
+                        <Border x:Name="LcdFrame" Height="190" CornerRadius="6" Background="#FF0B0C0F" Visibility="Collapsed">
+                            <Image x:Name="LcdPreview" Stretch="Uniform" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Profile & system -->
+                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Profile" Style="{StaticResource SectionHeaderStyle}" />
+                        <ComboBox x:Name="ProfileCombo" HorizontalAlignment="Stretch" SelectionChanged="ProfileCombo_SelectionChanged" />
+                        <TextBlock x:Name="ProfileInfo" Style="{StaticResource CaptionStyle}" />
+                        <ToggleSwitch x:Name="LightsToggle" Header="Lighting output" OnContent="On" OffContent="Off (all LEDs and LCDs dark)" Toggled="LightsToggle_Toggled" />
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Memory" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock x:Name="RamText" FontSize="16" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</local:TccPage>

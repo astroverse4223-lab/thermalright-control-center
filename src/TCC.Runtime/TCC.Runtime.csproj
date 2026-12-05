@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(WindowsTfm)</TargetFramework>
+    <RootNamespace>TCC.Runtime</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TCC.Core\TCC.Core.csproj" />
+    <ProjectReference Include="..\TCC.Usb\TCC.Usb.csproj" />
+    <ProjectReference Include="..\TCC.Protocols\TCC.Protocols.csproj" />
+    <ProjectReference Include="..\TCC.DeviceDiscovery\TCC.DeviceDiscovery.csproj" />
+    <ProjectReference Include="..\TCC.HardwareMonitoring\TCC.HardwareMonitoring.csproj" />
+    <ProjectReference Include="..\TCC.Lighting\TCC.Lighting.csproj" />
+    <ProjectReference Include="..\TCC.Display\TCC.Display.csproj" />
+    <ProjectReference Include="..\TCC.LcdStudio\TCC.LcdStudio.csproj" />
+    <ProjectReference Include="..\TCC.FanControl\TCC.FanControl.csproj" />
+    <ProjectReference Include="..\TCC.Profiles\TCC.Profiles.csproj" />
+    <ProjectReference Include="..\TCC.Diagnostics\TCC.Diagnostics.csproj" />
+    <ProjectReference Include="..\TCC.Infrastructure\TCC.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+</Project>

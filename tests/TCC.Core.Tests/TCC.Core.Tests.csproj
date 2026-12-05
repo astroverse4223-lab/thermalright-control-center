@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TCC.Core\TCC.Core.csproj" />
+    <ProjectReference Include="..\..\src\TCC.Lighting\TCC.Lighting.csproj" />
+  </ItemGroup>
+</Project>

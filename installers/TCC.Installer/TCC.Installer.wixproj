@@ -1,0 +1,31 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    Per-user MSI (no administrator rights): installs to %LOCALAPPDATA%\Programs\Thermalright Control Center.
+    Built by installers/build-release.ps1, which passes AppDir (the published application folder).
+  -->
+  <PropertyGroup>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">$(Version)</ProductVersion>
+    <OutputName>ThermalrightControlCenter-$(ProductVersion)-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <DefineConstants>ProductVersion=$(ProductVersion);AppDir=$(AppDir)</DefineConstants>
+    <!-- Not part of the .NET build: no RID / package-version inheritance needed. -->
+    <RuntimeIdentifier />
+    <!--
+      ICE03: WinUI's Microsoft.ui.xaml.dll declares 80+ languages (longer than the File.Language column) and some of its
+      .mui satellites use LCIDs unknown to ICE03. Informational only; it does not affect installation.
+    -->
+    <SuppressIces>ICE03</SuppressIces>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" />
+    <PackageReference Include="WixToolset.Util.wixext" />
+  </ItemGroup>
+  <!-- Per-user install without a UAC prompt: set "elevated privileges not required" in the summary information. -->
+  <Target Name="MarkNoElevation" AfterTargets="Build">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)Set-NoElevation.ps1&quot; -Msi &quot;$(TargetPath)&quot;" />
+  </Target>
+  <Target Name="RequireAppDir" BeforeTargets="Build">
+    <Error Condition="'$(AppDir)' == '' Or !Exists('$(AppDir)\ThermalrightControlCenter.exe')"
+           Text="Set AppDir to the published application folder (run installers/build-release.ps1)." />
+  </Target>
+</Project>

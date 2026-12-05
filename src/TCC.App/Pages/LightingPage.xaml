@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:TccPage
+    x:Class="TCC.App.Pages.LightingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TCC.App.Pages"
+    xmlns:controls="using:TCC.App.Controls">
+
+    <Grid Padding="32,24,32,24" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid>
+            <StackPanel>
+                <TextBlock Text="RGB Lighting" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="Effects are rendered by the application and streamed to the controller as full color frames." Style="{StaticResource PageSubtitleStyle}" Margin="0" />
+            </StackPanel>
+            <ComboBox x:Name="DeviceCombo" MinWidth="280" HorizontalAlignment="Right" VerticalAlignment="Top" SelectionChanged="DeviceCombo_SelectionChanged" />
+        </Grid>
+
+        <Grid x:Name="EmptyState" Grid.Row="1" Visibility="Collapsed">
+            <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="No LED device connected" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" Text="Connect a Thermalright LED / digital display controller, or enable the simulator in Settings to try lighting effects without hardware." />
+                    <Button Content="Open Settings" Click="OpenSettings_Click" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="Editor" Grid.Row="1" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="420" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CardStyle}">
+                <Grid RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock x:Name="DeviceTitle" FontSize="18" FontWeight="SemiBold" />
+                            <Border x:Name="VerifiedPill" />
+                        </StackPanel>
+                        <TextBlock x:Name="DeviceInfo" Style="{StaticResource CaptionStyle}" />
+                    </StackPanel>
+                    <controls:LedPreviewControl x:Name="Preview" Grid.Row="1" MinHeight="260" />
+                    <Grid Grid.Row="2">
+                        <TextBlock x:Name="PageText" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Button Content="Next page" Click="NextPage_Click" />
+                            <Button Content="Identify" Click="Identify_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                <ScrollViewer>
+                    <StackPanel x:Name="SettingsPanel" Spacing="14" Padding="0,0,12,0" />
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</local:TccPage>

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:TccPage
+    x:Class="TCC.App.Pages.StudioPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TCC.App.Pages"
+    xmlns:controls="using:TCC.App.Controls"
+    NavigationCacheMode="Required">
+
+    <Grid Padding="24,16,24,16" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="LCD Studio" Style="{StaticResource PageTitleStyle}" VerticalAlignment="Center" />
+            <SelectorBar x:Name="ModeBar" Grid.Column="1" SelectionChanged="ModeBar_SelectionChanged" Margin="16,0,0,0">
+                <SelectorBarItem x:Name="DesignerTab" Text="Theme designer" IsSelected="True" />
+                <SelectorBarItem x:Name="MediaTab" Text="Media player" />
+            </SelectorBar>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="Panel" VerticalAlignment="Center" Foreground="{StaticResource SecondaryTextBrush}" />
+                <ComboBox x:Name="TargetCombo" MinWidth="240" SelectionChanged="TargetCombo_SelectionChanged" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Toolbars -->
+        <Grid Grid.Row="1">
+            <CommandBar x:Name="DesignerBar" DefaultLabelPosition="Right" HorizontalAlignment="Left" IsOpen="False">
+                <AppBarButton Icon="Add" Label="New" Click="New_Click" />
+                <AppBarButton Icon="Save" Label="Save" Click="Save_Click" ToolTipService.ToolTip="Save (Ctrl+S)">
+                    <AppBarButton.KeyboardAccelerators><KeyboardAccelerator Modifiers="Control" Key="S" /></AppBarButton.KeyboardAccelerators>
+                </AppBarButton>
+                <AppBarButton Icon="SaveLocal" Label="Save as" Click="SaveAs_Click" />
+                <AppBarSeparator />
+                <AppBarButton Icon="Undo" Label="Undo" Click="Undo_Click" x:Name="UndoButton" ToolTipService.ToolTip="Undo (Ctrl+Z)">
+                    <AppBarButton.KeyboardAccelerators><KeyboardAccelerator Modifiers="Control" Key="Z" /></AppBarButton.KeyboardAccelerators>
+                </AppBarButton>
+                <AppBarButton Icon="Redo" Label="Redo" Click="Redo_Click" x:Name="RedoButton" ToolTipService.ToolTip="Redo (Ctrl+Y)">
+                    <AppBarButton.KeyboardAccelerators><KeyboardAccelerator Modifiers="Control" Key="Y" /></AppBarButton.KeyboardAccelerators>
+                </AppBarButton>
+                <AppBarSeparator />
+                <AppBarButton Label="Send to LCD" Click="Apply_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE7F4;" /></AppBarButton.Icon>
+                </AppBarButton>
+            </CommandBar>
+            <StackPanel x:Name="ResolutionPanel" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Text="Canvas" VerticalAlignment="Center" Foreground="{StaticResource SecondaryTextBrush}" />
+                <ComboBox x:Name="ResolutionCombo" MinWidth="150" SelectionChanged="ResolutionCombo_SelectionChanged" />
+                <ToggleButton x:Name="SnapToggle" IsChecked="True" ToolTipService.ToolTip="Snap to 4 px grid">
+                    <FontIcon Glyph="&#xE80A;" FontSize="14" />
+                </ToggleButton>
+            </StackPanel>
+        </Grid>
+
+        <!-- Designer -->
+        <Grid x:Name="DesignerView" Grid.Row="2" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="230" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="330" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource CardStyle}" Padding="12">
+                <Grid RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Add widget" Style="{StaticResource SectionHeaderStyle}" Margin="0" />
+                    <VariableSizedWrapGrid x:Name="AddButtons" Grid.Row="1" Orientation="Horizontal" ItemWidth="101" ItemHeight="36" />
+                    <TextBlock Grid.Row="2" Text="Layers (top first)" Style="{StaticResource SectionHeaderStyle}" Margin="0,8,0,0" />
+                    <ListView x:Name="LayerList" Grid.Row="3" SelectionMode="Single" SelectionChanged="LayerList_SelectionChanged" />
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="4">
+                        <Button Click="LayerUp_Click" ToolTipService.ToolTip="Bring forward"><FontIcon Glyph="&#xE70E;" FontSize="12" /></Button>
+                        <Button Click="LayerDown_Click" ToolTipService.ToolTip="Send backward"><FontIcon Glyph="&#xE70D;" FontSize="12" /></Button>
+                        <Button Click="Duplicate_Click" ToolTipService.ToolTip="Duplicate"><FontIcon Glyph="&#xE8C8;" FontSize="12" /></Button>
+                        <Button Click="Delete_Click" ToolTipService.ToolTip="Delete"><FontIcon Glyph="&#xE74D;" FontSize="12" /></Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="12">
+                <Grid RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid x:Name="CanvasHost" Background="#FF0B0C0F" CornerRadius="6" SizeChanged="CanvasHost_SizeChanged">
+                        <Grid x:Name="CanvasFrame" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Image x:Name="PreviewImage" Stretch="Fill" />
+                            <Canvas x:Name="Overlay" Background="Transparent" IsTabStop="True"
+                                    PointerPressed="Overlay_PointerPressed" PointerMoved="Overlay_PointerMoved"
+                                    PointerReleased="Overlay_PointerReleased" KeyDown="Overlay_KeyDown" />
+                        </Grid>
+                    </Grid>
+                    <TextBlock x:Name="CanvasInfo" Grid.Row="1" Style="{StaticResource CaptionStyle}" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="12">
+                <ScrollViewer>
+                    <StackPanel Spacing="10" Padding="0,0,12,0">
+                        <TextBlock x:Name="PropertiesTitle" Style="{StaticResource SectionHeaderStyle}" />
+                        <StackPanel x:Name="MediaButtons" Orientation="Horizontal" Spacing="8" />
+                        <controls:PropertyEditor x:Name="Properties" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Media player -->
+        <Grid x:Name="MediaView" Grid.Row="2" ColumnSpacing="12" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="360" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CardStyle}" Padding="12">
+                <Grid RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border Background="#FF0B0C0F" CornerRadius="6">
+                        <Image x:Name="MediaPreview" Stretch="Uniform" Margin="12" />
+                    </Border>
+                    <TextBlock x:Name="MediaInfo" Grid.Row="1" Style="{StaticResource CaptionStyle}" />
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                <ScrollViewer>
+                    <StackPanel Spacing="12" Padding="0,0,12,0">
+                        <TextBlock Text="Media" Style="{StaticResource SectionHeaderStyle}" />
+                        <TextBlock Text="Images (PNG, JPG, BMP, WebP), animated GIF/WebP and videos (MP4, MOV, WMV, AVI; WebM/MKV need the Microsoft Store video extensions)." Style="{StaticResource CaptionStyle}" />
+                        <Button Content="Choose file…" Click="ChooseMedia_Click" />
+                        <TextBlock x:Name="MediaFileText" TextWrapping="Wrap" />
+                        <StackPanel x:Name="TrimPanel" Spacing="8">
+                            <NumberBox x:Name="TrimStartBox" Header="Trim start (s)" Minimum="0" SpinButtonPlacementMode="Compact" ValueChanged="Trim_ValueChanged" />
+                            <NumberBox x:Name="TrimEndBox" Header="Trim end (s, empty = end)" Minimum="0" SpinButtonPlacementMode="Compact" ValueChanged="Trim_ValueChanged" />
+                            <ToggleSwitch x:Name="LoopToggle" Header="Loop" IsOn="True" Toggled="Loop_Toggled" />
+                        </StackPanel>
+                        <TextBlock Text="Placement" Style="{StaticResource SectionHeaderStyle}" Margin="0,8,0,0" />
+                        <controls:PropertyEditor x:Name="DisplayProperties" />
+                        <Button Content="Send to LCD" Style="{StaticResource AccentButtonStyle}" Click="ApplyMedia_Click" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</local:TccPage>

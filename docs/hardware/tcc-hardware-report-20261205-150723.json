@@ -1,0 +1,190 @@
+{
+  "GeneratedAt": "2026-12-05T15:07:23.1564875-06:00",
+  "ApplicationVersion": "0.9.0-preview",
+  "OsVersion": "Microsoft Windows NT 10.0.26300.0",
+  "IsElevated": false,
+  "Devices": [
+    {
+      "Key": "0416:8001",
+      "UsbId": "0416:8001",
+      "UsbInstanceId": "USB\\VID_0416\u0026PID_8001\\0123456789",
+      "Pnp": {
+        "InstanceId": "USB\\VID_0416\u0026PID_8001\\0123456789",
+        "Present": true,
+        "DeviceDescription": "USB Input Device",
+        "BusReportedDescription": "CH32x035",
+        "Manufacturer": "(Standard system devices)",
+        "Service": "HidUsb",
+        "ClassName": "HIDClass",
+        "HardwareIds": [
+          "USB\\VID_0416\u0026PID_8001\u0026REV_0100",
+          "USB\\VID_0416\u0026PID_8001"
+        ],
+        "CompatibleIds": [
+          "USB\\COMPAT_VID_0416\u0026Class_03\u0026SubClass_00\u0026Prot_00",
+          "USB\\COMPAT_VID_0416\u0026Class_03\u0026SubClass_00",
+          "USB\\COMPAT_VID_0416\u0026Class_03",
+          "USB\\Class_03\u0026SubClass_00\u0026Prot_00",
+          "USB\\Class_03\u0026SubClass_00",
+          "USB\\Class_03"
+        ],
+        "LocationInfo": "Port_#0013.Hub_#0001",
+        "LocationPaths": [
+          "PCIROOT(0)#PCI(1400)#USBROOT(0)#USB(13)",
+          "ACPI(_SB_)#ACPI(PCI0)#ACPI(XHC_)#ACPI(RHUB)#ACPI(HS13)"
+        ],
+        "Address": 13,
+        "DriverVersion": "10.0.26100.9974",
+        "DriverDescription": "USB Input Device",
+        "DriverProvider": "Microsoft",
+        "Children": [
+          "HID\\VID_0416\u0026PID_8001\\6\u002613891f08\u00260\u00260000"
+        ],
+        "ParentInstanceId": "USB\\ROOT_HUB30\\4\u00265375334\u00260\u00260",
+        "ProblemCode": 0,
+        "StatusFlags": 25190410,
+        "DisplayName": "USB Input Device"
+      },
+      "Catalog": {
+        "Id": "0416:8001",
+        "Family": "HidLed",
+        "Transport": "Hid",
+        "VendorLabel": "Winbond / WCH LED controller",
+        "KnownProducts": [
+          "PA120 DIGITAL",
+          "AX120 DIGITAL",
+          "AK120 DIGITAL",
+          "Phantom Spirit 120 Digital EVO",
+          "Assassin X 120R Digital ARGB",
+          "Peerless Assassin 120 Digital ARGB White",
+          "HR10 2280 PRO Digital",
+          "Frozen Horizon/Magic PRO",
+          "LC/LF series",
+          "Magic Qube"
+        ],
+        "Support": "ImplementedUnverified",
+        "Notes": "64-byte HID reports. Exact model is resolved from the PM byte of a one-shot-per-power-cycle handshake.",
+        "IsLcd": false,
+        "IsLed": true
+      },
+      "HidCollections": [
+        {
+          "DevicePath": "\\\\?\\HID#VID_0416\u0026PID_8001#6\u002613891f08\u00260\u00260000#{4d1e55b2-f16f-11cf-88cb-001111000030}",
+          "InstanceId": "HID\\VID_0416\u0026PID_8001\\6\u002613891f08\u00260\u00260000",
+          "UsbInstanceId": "USB\\VID_0416\u0026PID_8001\\0123456789",
+          "UsbId": "0416:8001",
+          "ReleaseNumber": 256,
+          "Manufacturer": "wch.cn",
+          "Product": "CH32x035",
+          "SerialNumber": "0123456789",
+          "Capabilities": {
+            "UsagePage": 65280,
+            "Usage": 1,
+            "InputReportLength": 65,
+            "OutputReportLength": 65,
+            "FeatureReportLength": 0,
+            "InputBuffers": 32
+          }
+        }
+      ],
+      "InterfaceFunctions": [],
+      "Descriptors": {
+        "UsbVersion": 272,
+        "DeviceClass": 0,
+        "DeviceSubClass": 0,
+        "DeviceProtocol": 0,
+        "MaxPacketSize0": 64,
+        "Vid": 1046,
+        "Pid": 32769,
+        "DeviceRelease": 256,
+        "Manufacturer": "wch.cn",
+        "Product": "CH32x035",
+        "SerialNumber": "0123456789",
+        "ConfigurationCount": 1,
+        "Speed": "Full (12 Mbit/s)",
+        "MaxPowerUnits": 35,
+        "Interfaces": [
+          {
+            "Number": 0,
+            "AlternateSetting": 0,
+            "Class": 3,
+            "SubClass": 0,
+            "Protocol": 0,
+            "Endpoints": [
+              {
+                "Address": 1,
+                "Attributes": 3,
+                "MaxPacketSize": 64,
+                "Interval": 1,
+                "IsIn": false,
+                "Number": 1,
+                "TransferType": "Interrupt"
+              },
+              {
+                "Address": 130,
+                "Attributes": 3,
+                "MaxPacketSize": 64,
+                "Interval": 1,
+                "IsIn": true,
+                "Number": 2,
+                "TransferType": "Interrupt"
+              }
+            ],
+            "HidReportDescriptorLength": 34,
+            "ClassName": "HID"
+          }
+        ],
+        "UsbVersionText": "1.1",
+        "MaxPowerMilliamps": 70
+      },
+      "Confidence": "High",
+      "ConfidenceReason": "Known LED controller id with a vendor-defined HID collection using 64-byte input/output reports.",
+      "DriverService": "HidUsb",
+      "DriverSuitable": true,
+      "DriverNote": "Windows inbox HID driver (HidUsb). No extra driver needed.",
+      "Warnings": [],
+      "ControlCollection": {
+        "DevicePath": "\\\\?\\HID#VID_0416\u0026PID_8001#6\u002613891f08\u00260\u00260000#{4d1e55b2-f16f-11cf-88cb-001111000030}",
+        "InstanceId": "HID\\VID_0416\u0026PID_8001\\6\u002613891f08\u00260\u00260000",
+        "UsbInstanceId": "USB\\VID_0416\u0026PID_8001\\0123456789",
+        "UsbId": "0416:8001",
+        "ReleaseNumber": 256,
+        "Manufacturer": "wch.cn",
+        "Product": "CH32x035",
+        "SerialNumber": "0123456789",
+        "Capabilities": {
+          "UsagePage": 65280,
+          "Usage": 1,
+          "InputReportLength": 65,
+          "OutputReportLength": 65,
+          "FeatureReportLength": 0,
+          "InputBuffers": 32
+        }
+      },
+      "Family": "HidLed",
+      "MayHandshake": true,
+      "DisplayName": "Thermalright LED / Digital display controller",
+      "Location": "PCIROOT(0)#PCI(1400)#USBROOT(0)#USB(13)",
+      "ProbeCacheKey": "0416_8001_PCIROOT(0)#PCI(1400)#USBROOT(0)#USB(13)"
+    }
+  ],
+  "Identifications": [
+    {
+      "DeviceKey": "0416:8001",
+      "Success": true,
+      "Model": "Magic Qube",
+      "ModelCode": "MAGIC_QUBE",
+      "LedCount": 65,
+      "ZoneCount": 4,
+      "PmByte": 208,
+      "SubByte": 0,
+      "FromCache": false,
+      "RawResponseHex": "DCDDAA0100D0D0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "ConflictingSoftware": [],
+  "Notes": [
+    "The scan is passive: it reads Windows Plug and Play properties, HID capabilities and standard USB descriptors only.",
+    "Identification sent the documented 64-byte LED handshake (DA DB DC DD, command 0x01) to High-confidence LED controllers only."
+  ]
+}

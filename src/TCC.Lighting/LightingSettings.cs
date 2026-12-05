@@ -1,0 +1,105 @@
+using System.Text.Json.Serialization;
+using TCC.Core.Color;
+using TCC.Lighting.Segments;
+
+namespace TCC.Lighting;
+
+[JsonConverter(typeof(JsonStringEnumConverter<LedEffectMode>))]
+public enum LedEffectMode
+{
+    Static,
+    Breathing,
+    ColorCycle,
+    Rainbow,
+    TemperatureLinked,
+    LoadLinked,
+    Off,
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<LinkedSource>))]
+public enum LinkedSource { Cpu, Gpu }
+
+/// <summary>Effect configuration for one lighting zone (or for all zones when synchronized).</summary>
+public sealed class ZoneLighting
+{
+    public LedEffectMode Mode { get; set; } = LedEffectMode.Rainbow;
+    public Rgb Color { get; set; } = new(0x00, 0x91, 0xFF);
+    /// <summary>0-100.</summary>
+    public int Brightness { get; set; } = 100;
+    /// <summary>Animation speed multiplier, 0.25-4.</summary>
+    public double Speed { get; set; } = 1.0;
+    public LinkedSource LinkedSource { get; set; } = LinkedSource.Cpu;
+
+    public ZoneLighting Clone() => (ZoneLighting)MemberwiseClone();
+
+    public void Normalize()
+    {
+        Brightness = Math.Clamp(Brightness, 0, 100);
+        Speed = Math.Clamp(Speed is double.NaN ? 1 : Speed, 0.25, 4);
+    }
+}
+
+/// <summary>Persisted lighting and display settings for one LED device.</summary>
+public sealed class LedDeviceSettings
+{
+    /// <summary>Master switch. Off sends black to every LED.</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Master brightness 0-100, applied on top of each zone's brightness.</summary>
+    public int Brightness { get; set; } = 100;
+
+    public ZoneLighting Global { get; set; } = new();
+
+    /// <summary>When true each zone uses its own entry in <see cref="Zones"/> (falling back to <see cref="Global"/>).</summary>
+    public bool PerZone { get; set; }
+
+    public Dictionary<string, ZoneLighting> Zones { get; set; } = new();
+
+    /// <summary>Show live metrics on the digits. When false every LED is lit as plain lighting.</summary>
+    public bool ShowMetrics { get; set; } = true;
+
+    public TemperatureUnit Unit { get; set; } = TemperatureUnit.Celsius;
+
+    /// <summary>Ids of display pages included in the rotation. Empty = all pages.</summary>
+    public List<string> EnabledPages { get; set; } = [];
+
+    /// <summary>Seconds each page is shown before rotating.</summary>
+    public double PageSeconds { get; set; } = 3;
+
+    /// <summary>Skip pages whose metric is unavailable on this PC (e.g. CPU temperature without driver access).</summary>
+    public bool SkipUnavailablePages { get; set; } = true;
+
+    public bool Clock24h { get; set; } = true;
+    public bool WeekStartsSunday { get; set; }
+    public int MemoryRatio { get; set; } = 2;
+    /// <summary>LC1 only: 0 = memory readout, 1 = disk readout.</summary>
+    public int SubMode { get; set; }
+
+    /// <summary>User-selected model code, used when the controller cannot identify itself.</summary>
+    public string? ManualModelCode { get; set; }
+
+    public ZoneLighting ForZone(string zoneId) =>
+        PerZone && Zones.TryGetValue(zoneId, out var z) ? z : Global;
+
+    public LedDeviceSettings Clone()
+    {
+        var c = (LedDeviceSettings)MemberwiseClone();
+        c.Global = Global.Clone();
+        c.Zones = Zones.ToDictionary(kv => kv.Key, kv => kv.Value.Clone());
+        c.EnabledPages = [.. EnabledPages];
+        return c;
+    }
+
+    public void Normalize()
+    {
+        Brightness = Math.Clamp(Brightness, 0, 100);
+        PageSeconds = Math.Clamp(PageSeconds is double.NaN ? 3 : PageSeconds, 1, 60);
+        MemoryRatio = MemoryRatio is 1 or 2 or 4 ? MemoryRatio : 2;
+        Global ??= new ZoneLighting();
+        Global.Normalize();
+        Zones ??= new();
+        foreach (var key in Zones.Where(kv => kv.Value is null).Select(kv => kv.Key).ToList()) Zones.Remove(key);
+        foreach (var z in Zones.Values) z.Normalize();
+        EnabledPages ??= [];
+    }
+}

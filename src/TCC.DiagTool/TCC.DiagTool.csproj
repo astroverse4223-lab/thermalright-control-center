@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(WindowsTfm)</TargetFramework>
+    <RootNamespace>TCC.DiagTool</RootNamespace>
+    <AssemblyName>tcc-diag</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TCC.Core\TCC.Core.csproj" />
+    <ProjectReference Include="..\TCC.Usb\TCC.Usb.csproj" />
+    <ProjectReference Include="..\TCC.DeviceDiscovery\TCC.DeviceDiscovery.csproj" />
+    <ProjectReference Include="..\TCC.Protocols\TCC.Protocols.csproj" />
+    <ProjectReference Include="..\TCC.HardwareMonitoring\TCC.HardwareMonitoring.csproj" />
+    <ProjectReference Include="..\TCC.Lighting\TCC.Lighting.csproj" />
+    <ProjectReference Include="..\TCC.Display\TCC.Display.csproj" />
+    <ProjectReference Include="..\TCC.LcdStudio\TCC.LcdStudio.csproj" />
+  </ItemGroup>
+</Project>

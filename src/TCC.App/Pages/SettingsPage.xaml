@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:TccPage
+    x:Class="TCC.App.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TCC.App.Pages">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,24,32,32" Spacing="16" MaxWidth="1000" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitleStyle}" />
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Startup and window" Style="{StaticResource SectionHeaderStyle}" />
+                    <ComboBox x:Name="StartupCombo" Header="Start with Windows" MinWidth="380" SelectionChanged="StartupCombo_SelectionChanged">
+                        <ComboBoxItem Content="Off" Tag="Disabled" />
+                        <ComboBoxItem Content="On (standard rights)" Tag="Normal" />
+                        <ComboBoxItem Content="On, with full sensor access (administrator task)" Tag="Elevated" />
+                    </ComboBox>
+                    <TextBlock x:Name="StartupNote" Style="{StaticResource CaptionStyle}" />
+                    <ToggleSwitch x:Name="StartMinimizedToggle" Header="Start minimized to the notification area" Toggled="General_Changed" />
+                    <ToggleSwitch x:Name="TrayToggle" Header="Show notification-area icon" Toggled="General_Changed" />
+                    <ComboBox x:Name="CloseCombo" Header="Close button" MinWidth="380" SelectionChanged="General_Changed">
+                        <ComboBoxItem Content="Keep running in the notification area" Tag="MinimizeToTray" />
+                        <ComboBoxItem Content="Exit the application" Tag="Exit" />
+                    </ComboBox>
+                    <ToggleSwitch x:Name="ConflictToggle" Header="Warn when the original Thermalright software is running" Toggled="General_Changed" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Monitoring" Style="{StaticResource SectionHeaderStyle}" />
+                    <ComboBox x:Name="IntervalCombo" Header="Update interval" MinWidth="200" SelectionChanged="Monitoring_Changed">
+                        <ComboBoxItem Content="0.5 s" Tag="500" />
+                        <ComboBoxItem Content="1 s" Tag="1000" />
+                        <ComboBoxItem Content="2 s" Tag="2000" />
+                        <ComboBoxItem Content="5 s" Tag="5000" />
+                    </ComboBox>
+                    <ToggleSwitch x:Name="UnitToggle" Header="Temperature unit" OnContent="Fahrenheit" OffContent="Celsius" Toggled="Monitoring_Changed" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="ElevateButton" Content="Restart with full sensor access" Click="Elevate_Click" />
+                        <TextBlock x:Name="ElevationText" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Devices" Style="{StaticResource SectionHeaderStyle}" />
+                    <ToggleSwitch x:Name="ExperimentalLcdToggle" Header="Experimental LCD support" Toggled="Devices_Changed" />
+                    <TextBlock Style="{StaticResource CaptionStyle}"
+                               Text="LCD protocols are implemented from published reverse-engineering documentation and tested against simulated firmware, but have not been verified on real panels. When enabled, a detected LCD receives its documented handshake and frame commands only. SCSI panels additionally need administrator rights; HID type 2, F5 and LY panels need the WinUSB driver binding installed by the original software." />
+                    <ToggleSwitch x:Name="SimulatorToggle" Header="Simulator (adds simulated devices, clearly labelled)" Toggled="Devices_Changed" />
+                    <StackPanel x:Name="SimulatorOptions" Spacing="10" Margin="24,0,0,0">
+                        <ComboBox x:Name="SimStyleCombo" Header="Simulated LED controller" MinWidth="300" SelectionChanged="Devices_Changed" />
+                        <ToggleSwitch x:Name="SimLcdToggle" Header="Simulated LCD panel" Toggled="Devices_Changed" />
+                        <ComboBox x:Name="SimLcdResCombo" Header="Simulated LCD resolution" MinWidth="200" SelectionChanged="Devices_Changed">
+                            <ComboBoxItem Content="320×320" Tag="320x320" />
+                            <ComboBoxItem Content="320×240" Tag="320x240" />
+                        </ComboBox>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Data and logging" Style="{StaticResource SectionHeaderStyle}" />
+                    <ToggleSwitch x:Name="VerboseToggle" Header="Verbose logging (for troubleshooting)" Toggled="Verbose_Toggled" />
+                    <TextBlock x:Name="DataText" Style="{StaticResource CaptionStyle}" IsTextSelectionEnabled="True" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Open settings folder" Click="OpenData_Click" />
+                        <Button Content="Open logs folder" Click="OpenLogs_Click" />
+                        <Button Content="Reset all settings…" Click="Reset_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="About" Style="{StaticResource SectionHeaderStyle}" />
+                    <TextBlock x:Name="AboutText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="License (GPL-3.0)" Click="License_Click" />
+                        <Button Content="Third-party notices" Click="Notices_Click" />
+                        <Button Content="Project page and releases" Click="Project_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</local:TccPage>

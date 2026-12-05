@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:TccPage
+    x:Class="TCC.App.Pages.FansPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TCC.App.Pages">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,24,32,32" Spacing="16" MaxWidth="1300">
+            <StackPanel>
+                <TextBlock Text="Fan Control" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0"
+                           Text="Fan curves are applied only to headers with a verified writable control interface. Everything else stays under BIOS control and is shown read-only." />
+            </StackPanel>
+
+            <InfoBar x:Name="StatusBar" IsOpen="True" IsClosable="False" />
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Safety" Style="{StaticResource SectionHeaderStyle}" />
+                    <ToggleSwitch x:Name="MasterToggle" Header="Allow the application to control fans" Toggled="MasterToggle_Toggled" />
+                    <NumberBox x:Name="EmergencyBox" Header="Emergency temperature (°C) — every controlled fan runs at 100 % at or above this" Minimum="60" Maximum="105"
+                               SpinButtonPlacementMode="Compact" Width="420" HorizontalAlignment="Left" ValueChanged="EmergencyBox_ValueChanged" />
+                    <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                               Text="Safeguards: BIOS control is restored when the application exits, crashes, the system sleeps, or the curve's sensor becomes unavailable. Pumps never go below 60 %. Motherboard safety features (such as CPU overheat shutdown) are never changed." />
+                </StackPanel>
+            </Border>
+
+            <StackPanel x:Name="Channels" Spacing="12" />
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Readable fans (read-only)" Style="{StaticResource SectionHeaderStyle}" />
+                    <StackPanel x:Name="ReadOnlyFans" Spacing="4" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</local:TccPage>

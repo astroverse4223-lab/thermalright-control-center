@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(PortableTfm)</TargetFramework>
+    <RootNamespace>TCC.Lighting</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TCC.Core\TCC.Core.csproj" />
+    <ProjectReference Include="..\TCC.Protocols\TCC.Protocols.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+## Build output
+bin/
+obj/
+artifacts/
+publish/
+*.user
+*.suo
+.vs/
+*.binlog
+TestResults/
+*.msi
+*.wixpdb
+*.cab
+installers/out/
+tools/out/

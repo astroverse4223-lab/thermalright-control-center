@@ -1,0 +1,53 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TCC.App/TCC.App.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TCC.Core/TCC.Core.csproj" />
+    <Project Path="src/TCC.DeviceDiscovery/TCC.DeviceDiscovery.csproj" />
+    <Project Path="src/TCC.Diagnostics/TCC.Diagnostics.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TCC.DiagTool/TCC.DiagTool.csproj" />
+    <Project Path="src/TCC.Display/TCC.Display.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TCC.FanControl/TCC.FanControl.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TCC.HardwareMonitoring/TCC.HardwareMonitoring.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TCC.Infrastructure/TCC.Infrastructure.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TCC.LcdStudio/TCC.LcdStudio.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TCC.Lighting/TCC.Lighting.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TCC.Profiles/TCC.Profiles.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TCC.Protocols/TCC.Protocols.csproj" />
+    <Project Path="src/TCC.Runtime/TCC.Runtime.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/TCC.Usb/TCC.Usb.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TCC.Core.Tests/TCC.Core.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/TCC.Device.Tests/TCC.Device.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/TCC.Integration.Tests/TCC.Integration.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/TCC.Protocols.Tests/TCC.Protocols.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+</Solution>

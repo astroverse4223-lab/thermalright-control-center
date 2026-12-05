@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Thermalright Control Center - per-user MSI.
+
+  * No administrator rights: dual-purpose package (ALLUSERS=2, MSIINSTALLPERUSER=1) that installs for the current user
+    into %LOCALAPPDATA%\Programs. No services, no drivers, no system-wide changes.
+  * Upgrades replace the program files only. Settings, themes and profiles in %APPDATA%\ThermalrightControlCenter are
+    never touched by install, upgrade or uninstall.
+  * A running instance is asked to close (and waits until fans are handed back to the BIOS) before files are replaced.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <Package Name="Thermalright Control Center"
+           Manufacturer="TCC Project"
+           Version="$(ProductVersion)"
+           UpgradeCode="{6E0B7C1A-4F2D-4C59-9A3E-8D1F25B7C4E2}"
+           Scope="perUserOrMachine"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." AllowSameVersionUpgrades="yes" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <!-- Scope="perUserOrMachine" sets ALLUSERS=2 / MSIINSTALLPERUSER=1: per-user, no elevation prompt. WixUI_Minimal sets ARPNOMODIFY. -->
+
+    <Icon Id="AppIcon.ico" SourceFile="$(AppDir)\Assets\AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/astroverse4223-lab/thermalright-control-center" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/astroverse4223-lab/thermalright-control-center/issues" />
+    <Property Id="ARPCOMMENTS" Value="Control application for Thermalright coolers, LED displays and LCD screens." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Thermalright Control Center" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Thermalright Control Center" AllowAbsent="no">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable">
+        <File Id="MainExe" Source="$(AppDir)\ThermalrightControlCenter.exe" KeyPath="yes" />
+      </Component>
+      <Files Include="$(AppDir)\**">
+        <Exclude Files="$(AppDir)\ThermalrightControlCenter.exe" />
+        <Exclude Files="$(AppDir)\portable.txt" />
+      </Files>
+    </ComponentGroup>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="{C1D7E2B4-58A3-4E0F-9B6C-2A4F7D19E3B5}">
+        <Shortcut Id="AppShortcut"
+                  Name="Thermalright Control Center"
+                  Description="Thermalright cooler, LED and LCD control"
+                  Target="[INSTALLFOLDER]ThermalrightControlCenter.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon.ico" />
+        <RegistryValue Root="HKCU" Key="Software\TCC Project\Thermalright Control Center" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <!-- Ask a running instance to shut down cleanly before files are replaced or removed (ignored if not installed yet). -->
+    <CustomAction Id="CloseRunningApp" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[INSTALLFOLDER]ThermalrightControlCenter.exe&quot; --exit"
+                  Execute="immediate" Return="ignore" />
+    <!-- Full uninstall: also remove this user's "start with Windows" entry. -->
+    <CustomAction Id="UninstallCleanup" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[INSTALLFOLDER]ThermalrightControlCenter.exe&quot; --uninstall-cleanup"
+                  Execute="immediate" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="CloseRunningApp" Before="InstallValidate" Condition="Installed OR WIX_UPGRADE_DETECTED" />
+      <Custom Action="UninstallCleanup" After="CloseRunningApp" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <!-- UI: license summary, progress, finish page with "Launch" checkbox. -->
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+    <WixVariable Id="WixUIDialogBmp" Value="InstallerDialog.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="InstallerBanner.bmp" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Thermalright Control Center" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#MainExe]" />
+    <CustomAction Id="LaunchApplication" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixShellExec" Impersonate="yes" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApplication"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+</Wix>

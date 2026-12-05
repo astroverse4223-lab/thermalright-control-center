@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TCC.Core\TCC.Core.csproj" />
+    <ProjectReference Include="..\..\src\TCC.Display\TCC.Display.csproj" />
+    <ProjectReference Include="..\..\src\TCC.LcdStudio\TCC.LcdStudio.csproj" />
+    <ProjectReference Include="..\..\src\TCC.FanControl\TCC.FanControl.csproj" />
+    <ProjectReference Include="..\..\src\TCC.Profiles\TCC.Profiles.csproj" />
+    <ProjectReference Include="..\..\src\TCC.Diagnostics\TCC.Diagnostics.csproj" />
+    <ProjectReference Include="..\..\src\TCC.Infrastructure\TCC.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\TCC.HardwareMonitoring\TCC.HardwareMonitoring.csproj" />
+    <ProjectReference Include="..\..\src\TCC.Runtime\TCC.Runtime.csproj" />
+  </ItemGroup>
+</Project>
