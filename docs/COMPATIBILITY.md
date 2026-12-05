@@ -19,6 +19,7 @@ Detection is passive. It reads the Windows device tree, the HID capability table
 | AK120 Digital | 64 | Implemented, unverified |
 | LC1 | 31 | Implemented, unverified |
 | LF8 / LF15 | 93 | Implemented, unverified |
+| LF25 (LF8 controller reporting sub-model 1: LF8 readout plus a 77-LED decoration strip) | 170 | Implemented, unverified |
 | LF12 | 124 | Implemented, unverified |
 | LF10 | 116 | Implemented, unverified |
 | LF11 | 38 | Implemented, unverified |

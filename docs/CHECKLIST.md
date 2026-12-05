@@ -40,7 +40,7 @@ Development PC: Intel i9-9900K, RTX 3060 Ti, ASUS TUF Z390-PRO GAMING, Windows 1
 - ✅ LibreHardwareMonitor + Windows counters; unavailable sensors shown as `--` with the reason and remedy
 - ✅ LED effects engine: static, breathing, colour cycle, rainbow, temperature/load-linked, off; per-zone; brightness; speed
 - ✅ Magic Qube segment renderer with rotating metric pages (streaming verified on hardware, 0 errors)
-- 🟡 Other 12 LED layouts (AX120, PA120, AK120, LC1, LC2, LF8/10/11/12/13/15, CZ1): implemented, unverified
+- 🟡 Other LED layouts (AX120, PA120, AK120, LC1, LC2, LF8/10/11/12/13/15/25, CZ1): implemented, unverified
 - ✅ Visual confirmation by the owner that the Magic Qube's LED output looks correct (2026-12-05)
 - ✅ Fan control safety design: global + per-channel opt-in, write test, elevation, GPU excluded, emergency 100 %, ramp/hysteresis, pump floor, BIOS restore on exit/crash/suspend/sensor loss, kill marker
 - ❌ Fan curves on real headers: no writable interface on this PC without admin + PawnIO (read-only mode verified)
