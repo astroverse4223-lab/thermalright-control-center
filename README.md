@@ -28,7 +28,7 @@ A native Windows application for Thermalright coolers: LED digital displays, LCD
 
 ## Install
 
-Download one of these from the [latest release](https://github.com/astroverse4223-lab/thermalright-control-center/releases/latest):
+Download one of these from the [Releases page](https://github.com/astroverse4223-lab/thermalright-control-center/releases) (0.9.0 is a preview release):
 
 - **Installer** (`ThermalrightControlCenter-<version>-x64.msi`): installs for the current user under `%LOCALAPPDATA%\Programs` without administrator rights, and adds a Start menu entry.
 - **Portable** (`ThermalrightControlCenter-<version>-x64-portable.zip`): extract and run `ThermalrightControlCenter.exe`. Settings stay in a `Data` folder next to it. Includes `tcc-diag.exe` and the documentation.
