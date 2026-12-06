@@ -146,6 +146,17 @@ public static class PawnIoSetup
         };
     }
 
+    /// <summary>True while a PawnIO installer (for example from an earlier attempt) is still running.</summary>
+    public static bool IsInstallerRunning
+    {
+        get
+        {
+            var running = Process.GetProcessesByName("PawnIO_setup");
+            foreach (var p in running) p.Dispose();
+            return running.Length > 0;
+        }
+    }
+
     public static bool HashMatches(Stream stream, string expectedSha256 = Sha256)
     {
         stream.Position = 0;

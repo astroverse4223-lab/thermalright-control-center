@@ -4,7 +4,7 @@ A native Windows application for Thermalright coolers: LED digital displays, LCD
 
 > Independent open-source project. Not affiliated with or endorsed by Thermalright. It does not modify, replace or uninstall Thermalright's own TRCC software or any driver.
 
-**Status: 0.9.1 preview.** What has been verified on real hardware and what has not is listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). In short:
+**Status: 0.9.2 preview.** What has been verified on real hardware and what has not is listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). In short:
 
 | Area | Status |
 |---|---|

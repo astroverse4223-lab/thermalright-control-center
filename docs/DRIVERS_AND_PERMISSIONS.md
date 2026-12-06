@@ -27,6 +27,8 @@ PawnIO is not bundled with this application (its installer is freeware by namazs
   3. runs it with its unattended switches (`-install -silent`). Windows asks for administrator permission; declining changes nothing. The file stays locked against changes until the installer finishes, then it is deleted.
 
   If the installer reports that Windows must restart, restart before continuing.
+
+  **If it never finishes:** Windows installs and removes drivers one at a time. If another program's driver operation is stuck, the PawnIO installer waits behind it indefinitely. One case seen in practice was a VPN client removing its virtual network adapter. The dialog can be closed while it waits; the installer keeps running, and *Hardware Monitor* shows when PawnIO is ready. To clear it, restart Windows, then choose *Install PawnIO driver* again (before connecting the VPN, if one was involved). The app never starts a second installer while one is still running.
 - **Yourself:** download it from [pawnio.eu](https://pawnio.eu), or run `winget install namazso.PawnIO`.
 
 To remove PawnIO, use Windows *Settings → Apps → Installed apps → PawnIO*. Uninstalling this application leaves PawnIO installed, because other programs (LibreHardwareMonitor, FanControl and others) may use it.

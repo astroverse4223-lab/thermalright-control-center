@@ -136,6 +136,7 @@ Left-click opens the window. Right-click for: Open, Profile ▸ (switch profile)
 | *Identified from cache* | Normal. The controller may answer the identification request only once per power cycle, so the stored result is used. |
 | Wrong layout on the digits | *Device Manager → Model override*, then report the PM byte shown in Details. |
 | CPU temperature `--` | *Hardware Monitor → Install PawnIO driver*, then *Restart with full sensor access*. |
+| PawnIO install stays on *Waiting for Windows permission, then installing…* after you approved the prompt | Another program's driver operation is stuck and Windows is holding the install behind it (seen with a VPN client removing its adapter). Close the dialog, restart Windows, then install again, before connecting the VPN. See [DRIVERS_AND_PERMISSIONS.md](DRIVERS_AND_PERMISSIONS.md). |
 | LCD listed but *driver not suitable* | Its WinUSB driver binding is missing; this app does not install drivers. |
 | LCD SCSI panel *needs administrator rights* | Restart with full sensor access. |
 | Anything else | *Diagnostics → Create support bundle* and attach it to a bug report. |

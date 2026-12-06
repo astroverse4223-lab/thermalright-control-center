@@ -46,8 +46,16 @@ public static class PawnIoDialog
         Say("You can remove PawnIO later in Windows Settings → Apps → Installed apps. Uninstalling this app leaves PawnIO in place, because other programs may use it.", muted: true);
         Link("About PawnIO (pawnio.eu)", PawnIoSetup.HomePage);
 
-        // While the installer runs, the dialog must stay open (Esc included).
-        dialog.Closing += (_, e) => { if (stage == Stage.Working) e.Cancel = true; };
+        // Stay open during the short download and check. Once the installer has started it runs on its own, so the
+        // dialog may be closed: Windows can hold a driver install behind another program's stuck device operation.
+        var installerStarted = false;
+        var closedEarly = false;
+        dialog.Closing += (_, e) =>
+        {
+            if (stage != Stage.Working) return;
+            if (installerStarted) closedEarly = true;
+            else e.Cancel = true;
+        };
 
         dialog.PrimaryButtonClick += async (_, args) =>
         {
@@ -58,7 +66,7 @@ public static class PawnIoDialog
             var deferral = args.GetDeferral();
             stage = Stage.Working;
             dialog.Title = "Installing PawnIO";
-            dialog.IsPrimaryButtonEnabled = false;
+            dialog.PrimaryButtonText = "";
             dialog.CloseButtonText = "";
             body.Children.Clear();
             var status = new TextBlock { Text = "Downloading the official installer…", TextWrapping = TextWrapping.Wrap };
@@ -69,12 +77,43 @@ public static class PawnIoDialog
             PawnIoInstallResult result;
             try
             {
-                var progress = new Progress<double>(f => { bar.Value = f * 100; status.Text = $"Downloading the official installer… {f:P0}"; });
-                var path = await PawnIoSetup.DownloadAsync(PawnIoSetup.DownloadDirectory, progress);
-                status.Text = "Verified. Waiting for Windows permission, then installing…";
-                bar.IsIndeterminate = true;
-                try { result = await PawnIoSetup.InstallAsync(path); }
-                finally { PawnIoSetup.TryDelete(path); }
+                if (PawnIoSetup.IsInstallerRunning)
+                {
+                    // An earlier attempt is still waiting; a second installer would only queue behind it.
+                    result = new(PawnIoInstallOutcome.Failed,
+                        "A PawnIO installer from an earlier attempt is still running, so another one was not started. " +
+                        "If it never finishes, restart Windows and choose Install PawnIO driver again.");
+                }
+                else
+                {
+                    var progress = new Progress<double>(f => { bar.Value = f * 100; status.Text = $"Downloading the official installer… {f:P0}"; });
+                    var path = await PawnIoSetup.DownloadAsync(PawnIoSetup.DownloadDirectory, progress);
+                    bar.IsIndeterminate = true;
+                    var hint = new TextBlock
+                    {
+                        TextWrapping = TextWrapping.Wrap, Foreground = Ui.MutedBrush, Visibility = Visibility.Collapsed,
+                        Text = "This is taking longer than usual. Windows installs one driver at a time, so a stuck driver operation " +
+                               "from another program (for example a VPN adapter being removed) holds the installer up. You can close this " +
+                               "window: the installer keeps going, and Hardware Monitor shows when PawnIO is ready. If nothing changes, " +
+                               "restart Windows and choose Install PawnIO driver again.",
+                    };
+                    body.Children.Add(hint);
+                    var started = DateTime.UtcNow;
+                    var timer = dialog.DispatcherQueue.CreateTimer();
+                    timer.Interval = TimeSpan.FromSeconds(1);
+                    timer.Tick += (_, _) =>
+                    {
+                        var waited = DateTime.UtcNow - started;
+                        status.Text = $"Verified. Waiting for Windows permission, then installing… ({(int)waited.TotalMinutes}:{waited.Seconds:00})";
+                        if (waited >= TimeSpan.FromSeconds(30)) hint.Visibility = Visibility.Visible;
+                    };
+                    status.Text = "Verified. Waiting for Windows permission, then installing…";
+                    installerStarted = true;
+                    dialog.CloseButtonText = "Close";
+                    timer.Start();
+                    try { result = await PawnIoSetup.InstallAsync(path); }
+                    finally { timer.Stop(); PawnIoSetup.TryDelete(path); }
+                }
             }
             catch (PawnIoVerificationException ex)
             {
@@ -86,6 +125,7 @@ public static class PawnIoDialog
             }
             App.Core.Loggers.CreateLogger("PawnIoSetup").LogInformation("PawnIO setup finished: {Outcome} (exit code {Code}) {Message}",
                 result.Outcome, result.ExitCode, result.Message);
+            if (closedEarly) { deferral.Complete(); return; } // nobody is looking; Hardware Monitor reflects the result
 
             stage = Stage.Done;
             body.Children.Clear();
