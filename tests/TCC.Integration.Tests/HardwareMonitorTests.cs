@@ -202,3 +202,28 @@ public class MotherboardCpuSensorTests
         Assert.Null(MotherboardCpuSensor.Find(asusBoard: true, list));
     }
 }
+
+/// <summary>The storage temperature leaves out the limits NVMe drives report as temperature sensors.</summary>
+public class DriveTemperatureTests
+{
+    [Fact]
+    public void AnNvmeDrivesLimits_AreNotTakenForItsTemperature()
+    {
+        // As LibreHardwareMonitor 0.9.6 reported the owner's drives (elevated recording, 2026-12-05).
+        (string, double?)[] drives =
+        [
+            ("Temperature", 42), // SanDisk SATA SSD
+            ("Composite Temperature", 38), ("Temperature #1", 37.9), ("Warning Temperature", 77), ("Critical Temperature", 81), // Toshiba NVMe
+            ("Temperature", 32), // Seagate hard drive
+        ];
+        Assert.Equal(42, DriveTemperature.Hottest(drives));
+    }
+
+    [Fact]
+    public void OnlyLimits_GiveNoTemperature() =>
+        Assert.Null(DriveTemperature.Hottest([("Warning Temperature", 77), ("Critical Temperature", 81)]));
+
+    [Fact]
+    public void UnreadOrImplausibleValues_AreIgnored() =>
+        Assert.Equal(40, DriveTemperature.Hottest([("Temperature", null), ("Temperature", 0), ("Temperature #2", 128), ("Temperature", 40)]));
+}

@@ -209,9 +209,9 @@ public sealed class LibreHardwareMonitorSource(ILogger<LibreHardwareMonitorSourc
                 .Select(s => new SuperIoTemperature(h.Identifier.ToString(), s.Name, s.Index, s.Value))));
         b.TrySet(MetricId.MotherboardCpuTemperature, cpuSocket, Name);
 
-        var storageTemp = all.Where(h => h.HardwareType == HardwareType.Storage)
-            .SelectMany(h => h.Sensors.Where(s => s.SensorType == SensorType.Temperature && s.Value is > 0 and < 120))
-            .Select(s => (double?)s.Value).Max();
+        var storageTemp = DriveTemperature.Hottest(all.Where(h => h.HardwareType == HardwareType.Storage)
+            .SelectMany(h => h.Sensors.Where(s => s.SensorType == SensorType.Temperature))
+            .Select(s => (s.Name, (double?)s.Value)));
         b.TrySet(MetricId.StorageTemperature, storageTemp, Name);
     }
 
