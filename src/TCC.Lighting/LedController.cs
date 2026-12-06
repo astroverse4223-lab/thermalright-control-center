@@ -19,6 +19,7 @@ public sealed class LedController : IAsyncDisposable
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly Func<double>? _clockSeconds;
     private readonly object _gate = new();
+    private readonly MetricAverager _averager = new();
     private LedDeviceSettings _settings;
     private CancellationTokenSource? _cts;
     private Task? _loop;
@@ -86,7 +87,8 @@ public sealed class LedController : IAsyncDisposable
         lock (_gate) { _page = NextEligiblePage(_settings, BuildInput(_settings)); _pageStartedAt = Now; }
     }
 
-    private SegmentInput BuildInput(LedDeviceSettings s) => SegmentInput.From(_monitor.Current, s.Unit) with
+    private SegmentInput BuildInput(LedDeviceSettings s) =>
+        SegmentInput.From(_averager.Average(_monitor.Current, TimeSpan.FromSeconds(s.SmoothingSeconds)), s.Unit) with
     {
         Clock24h = s.Clock24h,
         WeekStartsSunday = s.WeekStartsSunday,

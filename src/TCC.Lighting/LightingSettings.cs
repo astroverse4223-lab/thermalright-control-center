@@ -69,6 +69,12 @@ public sealed class LedDeviceSettings
     /// <summary>Seconds each page is shown before rotating.</summary>
     public double PageSeconds { get; set; } = 3;
 
+    /// <summary>
+    /// Readings on the digits (and temperature-/load-linked colors) are the average of this many seconds of samples,
+    /// so they move steadily instead of with every one-second swing. 0 = each sample as measured.
+    /// </summary>
+    public double SmoothingSeconds { get; set; } = 5;
+
     /// <summary>Skip pages whose metric is unavailable on this PC (e.g. CPU temperature without driver access).</summary>
     public bool SkipUnavailablePages { get; set; } = true;
 
@@ -103,6 +109,7 @@ public sealed class LedDeviceSettings
     {
         Brightness = Math.Clamp(Brightness, 0, 100);
         PageSeconds = Math.Clamp(PageSeconds is double.NaN ? 3 : PageSeconds, 1, 60);
+        SmoothingSeconds = Math.Clamp(SmoothingSeconds is double.NaN ? 5 : SmoothingSeconds, 0, 30);
         ScrollText = SegmentText.Clean(ScrollText);
         ScrollSpeed = Math.Clamp(ScrollSpeed is double.NaN ? 3 : ScrollSpeed, 0.5, 10);
         MemoryRatio = MemoryRatio is 1 or 2 or 4 ? MemoryRatio : 2;
@@ -126,6 +133,7 @@ public sealed class LedDeviceSettings
         EnabledPages = [.. other.EnabledPages];
         FixedPage = other.FixedPage;
         PageSeconds = other.PageSeconds;
+        SmoothingSeconds = other.SmoothingSeconds;
         SkipUnavailablePages = other.SkipUnavailablePages;
         ScrollText = other.ScrollText;
         ScrollSpeed = other.ScrollSpeed;

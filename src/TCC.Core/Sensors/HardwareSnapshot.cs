@@ -80,6 +80,24 @@ public sealed class HardwareSnapshot
     public double? Get(MetricId id) => Metrics.TryGetValue(id, out var v) ? v : null;
 
     public bool Has(MetricId id) => Metrics.ContainsKey(id);
+
+    /// <summary>A copy of this snapshot with other metric values (everything else unchanged).</summary>
+    public HardwareSnapshot WithMetrics(IReadOnlyDictionary<MetricId, double> metrics) => new()
+    {
+        Timestamp = Timestamp,
+        CpuName = CpuName,
+        GpuName = GpuName,
+        MotherboardName = MotherboardName,
+        Metrics = metrics,
+        MetricSources = MetricSources,
+        Sensors = Sensors,
+        Fans = Fans,
+        CpuCoreLoads = CpuCoreLoads,
+        CpuCoreTemperatures = CpuCoreTemperatures,
+        RamTotalMb = RamTotalMb,
+        GpuMemoryTotalMb = GpuMemoryTotalMb,
+        Uptime = Uptime,
+    };
 }
 
 /// <summary>Why a group of sensors is unavailable, shown to the user instead of a fake value.</summary>

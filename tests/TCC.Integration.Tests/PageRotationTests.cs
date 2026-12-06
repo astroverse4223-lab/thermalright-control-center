@@ -110,3 +110,54 @@ public class PageRotationTests
         Assert.Equal("", missing.FixedPage);
     }
 }
+
+/// <summary>The digits show readings averaged over <see cref="LedDeviceSettings.SmoothingSeconds"/>.</summary>
+public class DigitSmoothingTests
+{
+    private static readonly MagicQubeLayout Qube = new();
+    private static readonly DateTimeOffset T0 = new(2026, 12, 5, 19, 0, 0, TimeSpan.Zero);
+
+    private static HardwareSnapshot CpuAt(double seconds, double celsius) => new()
+    {
+        Timestamp = T0.AddSeconds(seconds),
+        Metrics = new Dictionary<MetricId, double> { [MetricId.CpuTemperature] = celsius },
+    };
+
+    private static bool[] Shows(double celsius) => Qube.Render(new SegmentInput { CpuTemp = celsius }, 0);
+
+    [Fact]
+    public async Task SwingingCpuTemperature_IsShownAsItsAverage()
+    {
+        var monitor = new FakeMonitor();
+        var settings = new LedDeviceSettings { FixedPage = "cpu-temp", SmoothingSeconds = 4 };
+        await using var c = new LedController(Qube, monitor, settings, clockSeconds: () => 0);
+        double[] samples = [41, 55, 43, 57];
+        LedFrame frame = null!;
+        for (var i = 0; i < samples.Length; i++)
+        {
+            monitor.Current = CpuAt(i, samples[i]);
+            for (var tick = 0; tick < 20; tick++) frame = c.Tick(); // one second of display frames per sample
+        }
+        Assert.Equal(Shows(49), frame.Lit); // (41 + 55 + 43 + 57) / 4
+    }
+
+    [Fact]
+    public async Task SmoothingOff_ShowsTheLatestSample()
+    {
+        var monitor = new FakeMonitor();
+        var settings = new LedDeviceSettings { FixedPage = "cpu-temp", SmoothingSeconds = 0 };
+        await using var c = new LedController(Qube, monitor, settings, clockSeconds: () => 0);
+        monitor.Current = CpuAt(0, 41); c.Tick();
+        monitor.Current = CpuAt(1, 57);
+        Assert.Equal(Shows(57), c.Tick().Lit);
+    }
+
+    [Fact]
+    public void ExistingSettingsFiles_GetFiveSecondSmoothing()
+    {
+        var s = System.Text.Json.JsonSerializer.Deserialize<LedDeviceSettings>("{\"pageSeconds\":30}",
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        s.Normalize();
+        Assert.Equal(5, s.SmoothingSeconds);
+    }
+}
