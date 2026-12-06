@@ -24,6 +24,8 @@ public enum MetricId
     Uptime,
     /// <summary>Average of the CPU's per-core temperatures: a few degrees under the package reading and calmer.</summary>
     CpuCoreAverageTemperature,
+    /// <summary>The motherboard's own CPU sensor (a thermistor at the socket): lower and steadier than the package; what TRCC shows.</summary>
+    MotherboardCpuTemperature,
 }
 
 public enum SensorKind

@@ -19,13 +19,15 @@ public enum LedEffectMode
 [JsonConverter(typeof(JsonStringEnumConverter<LinkedSource>))]
 public enum LinkedSource { Cpu, Gpu }
 
-/// <summary>Which CPU temperature the digits and CPU-linked colors use.</summary>
+/// <summary>Which CPU temperature the digits and CPU-linked colors use. Each falls back to the package where it is missing.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<CpuTemperatureReading>))]
 public enum CpuTemperatureReading
 {
+    /// <summary>The motherboard's CPU sensor where the board has one (as TRCC shows), otherwise the package.</summary>
+    Motherboard,
     /// <summary>The CPU package sensor: the hottest point of the chip, what most monitoring tools call CPU temperature.</summary>
     Package,
-    /// <summary>The average of the cores: a few degrees lower and calmer. Falls back to the package where a CPU has no core sensors.</summary>
+    /// <summary>The average of the cores: a few degrees under the package and calmer.</summary>
     CoreAverage,
 }
 
@@ -70,7 +72,9 @@ public sealed class LedDeviceSettings
 
     public TemperatureUnit Unit { get; set; } = TemperatureUnit.Celsius;
 
-    public CpuTemperatureReading CpuTemperature { get; set; } = CpuTemperatureReading.Package;
+    /// <summary>Saved as "cpuReading": 0.9.4 test builds saved "cpuTemperature" with the package as default, which is ignored.</summary>
+    [JsonPropertyName("cpuReading")]
+    public CpuTemperatureReading CpuTemperature { get; set; } = CpuTemperatureReading.Motherboard;
 
     /// <summary>Ids of display pages included in the rotation. Empty = all pages.</summary>
     public List<string> EnabledPages { get; set; } = [];

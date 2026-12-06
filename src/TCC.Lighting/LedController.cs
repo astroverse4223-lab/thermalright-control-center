@@ -88,13 +88,19 @@ public sealed class LedController : IAsyncDisposable
     }
 
     private SegmentInput BuildInput(LedDeviceSettings s) =>
-        SegmentInput.From(_smoother.Smooth(_monitor.Current, TimeSpan.FromSeconds(s.ReadingSmoothing)), s.Unit,
-            cpuCoreAverage: s.CpuTemperature == CpuTemperatureReading.CoreAverage) with
+        SegmentInput.From(_smoother.Smooth(_monitor.Current, TimeSpan.FromSeconds(s.ReadingSmoothing)), s.Unit, CpuMetric(s.CpuTemperature)) with
     {
         Clock24h = s.Clock24h,
         WeekStartsSunday = s.WeekStartsSunday,
         MemoryRatio = s.MemoryRatio,
         ScrollText = Layout.TextCells > 0 ? s.ScrollText : "",
+    };
+
+    public static MetricId CpuMetric(CpuTemperatureReading reading) => reading switch
+    {
+        CpuTemperatureReading.Motherboard => MetricId.MotherboardCpuTemperature,
+        CpuTemperatureReading.CoreAverage => MetricId.CpuCoreAverageTemperature,
+        _ => MetricId.CpuTemperature,
     };
 
     private bool IsTextPage(int page) => page >= 0 && page < Layout.Pages.Count && Layout.Pages[page].Id == DisplayPage.TextPageId;

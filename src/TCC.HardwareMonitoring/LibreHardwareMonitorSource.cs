@@ -203,6 +203,12 @@ public sealed class LibreHardwareMonitorSource(ILogger<LibreHardwareMonitorSourc
             b.TrySet(MetricId.MotherboardTemperature, boardTemp?.Value, Name);
         }
 
+        var asus = board is LibreHardwareMonitor.Hardware.Motherboard.Motherboard { Manufacturer: LibreHardwareMonitor.Hardware.Motherboard.Manufacturer.ASUS };
+        var cpuSocket = MotherboardCpuSensor.Find(asus, all.Where(h => h.HardwareType == HardwareType.SuperIO)
+            .SelectMany(h => h.Sensors.Where(s => s.SensorType == SensorType.Temperature)
+                .Select(s => new SuperIoTemperature(h.Identifier.ToString(), s.Name, s.Index, s.Value))));
+        b.TrySet(MetricId.MotherboardCpuTemperature, cpuSocket, Name);
+
         var storageTemp = all.Where(h => h.HardwareType == HardwareType.Storage)
             .SelectMany(h => h.Sensors.Where(s => s.SensorType == SensorType.Temperature && s.Value is > 0 and < 120))
             .Select(s => (double?)s.Value).Max();

@@ -153,13 +153,19 @@ public class DigitSmoothingTests
     }
 
     [Theory]
+    [InlineData(CpuTemperatureReading.Motherboard, true, 37)]
+    [InlineData(CpuTemperatureReading.Motherboard, false, 47)] // a board without the socket sensor: the package reading
     [InlineData(CpuTemperatureReading.Package, true, 47)]
     [InlineData(CpuTemperatureReading.CoreAverage, true, 41)]
     [InlineData(CpuTemperatureReading.CoreAverage, false, 47)] // a CPU without core sensors: the package reading
-    public async Task TheChosenCpuTemperatureReading_IsShown(CpuTemperatureReading reading, bool hasCoreAverage, double shown)
+    public async Task TheChosenCpuTemperatureReading_IsShown(CpuTemperatureReading reading, bool hasOtherReadings, double shown)
     {
         var metrics = new Dictionary<MetricId, double> { [MetricId.CpuTemperature] = 47 };
-        if (hasCoreAverage) metrics[MetricId.CpuCoreAverageTemperature] = 41;
+        if (hasOtherReadings)
+        {
+            metrics[MetricId.CpuCoreAverageTemperature] = 41;
+            metrics[MetricId.MotherboardCpuTemperature] = 37;
+        }
         var monitor = new FakeMonitor { Current = new HardwareSnapshot { Timestamp = T0, Metrics = metrics } };
         var settings = new LedDeviceSettings { FixedPage = "cpu-temp", CpuTemperature = reading };
         await using var c = new LedController(Qube, monitor, settings, clockSeconds: () => 0);
@@ -167,13 +173,22 @@ public class DigitSmoothingTests
     }
 
     [Fact]
-    public void TheCpuTemperatureReading_IsSavedByName_AndDefaultsToThePackage()
+    public void TheCpuTemperatureReading_IsSavedByName_AndDefaultsToTheMotherboardSensor()
     {
         var options = new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
         var json = System.Text.Json.JsonSerializer.Serialize(new LedDeviceSettings { CpuTemperature = CpuTemperatureReading.CoreAverage }, options);
-        Assert.Contains("\"cpuTemperature\":\"CoreAverage\"", json);
+        Assert.Contains("\"cpuReading\":\"CoreAverage\"", json);
         Assert.Equal(CpuTemperatureReading.CoreAverage, System.Text.Json.JsonSerializer.Deserialize<LedDeviceSettings>(json, options)!.CpuTemperature);
-        Assert.Equal(CpuTemperatureReading.Package, new LedDeviceSettings().CpuTemperature);
+        Assert.Equal(CpuTemperatureReading.Motherboard, new LedDeviceSettings().CpuTemperature);
+    }
+
+    [Fact]
+    public void TheReadingKeyFromTestBuilds_IsIgnored()
+    {
+        // 0.9.4 test builds wrote "cpuTemperature" with the package as default; everyone starts on the motherboard sensor.
+        var s = System.Text.Json.JsonSerializer.Deserialize<LedDeviceSettings>("{\"cpuTemperature\":\"Package\"}",
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        Assert.Equal(CpuTemperatureReading.Motherboard, s.CpuTemperature);
     }
 
     [Fact]

@@ -143,3 +143,62 @@ public class HardwareMonitorTests
             inner.Log(logLevel, eventId, state, exception, formatter);
     }
 }
+
+/// <summary>The motherboard's CPU socket sensor, which TRCC shows on the digits.</summary>
+public class MotherboardCpuSensorTests
+{
+    private const string Nct = "/lpc/nct6798d/0";
+
+    // As LibreHardwareMonitor 0.9.6 reports the user's ASUS TUF Z390-PRO GAMING (no board table: generic names).
+    private static readonly SuperIoTemperature[] AsusGeneric =
+    [
+        new(Nct, "CPU Core", 0, 48), new(Nct, "Temperature #1", 1, 37), new(Nct, "Temperature #2", 2, 33),
+        new(Nct, "Temperature #3", 3, 26),
+    ];
+
+    [Fact]
+    public void AChannelNamedCpu_IsUsed_OnAnyBoard()
+    {
+        SuperIoTemperature[] named = [new("/lpc/it8688e/0", "System #1", 0, 31), new("/lpc/it8688e/0", "CPU", 2, 39)];
+        Assert.Equal(39, MotherboardCpuSensor.Find(asusBoard: false, named));
+        Assert.Equal(39, MotherboardCpuSensor.Find(asusBoard: true, named));
+    }
+
+    [Fact]
+    public void OnAnAsusBoardWithoutTable_TheCpuTinChannel_IsUsed() =>
+        Assert.Equal(37, MotherboardCpuSensor.Find(asusBoard: true, AsusGeneric));
+
+    [Fact]
+    public void OnOtherBoardsWithoutTable_NothingIsGuessed() =>
+        Assert.Null(MotherboardCpuSensor.Find(asusBoard: false, AsusGeneric));
+
+    [Fact]
+    public void ALabelledChannel1_IsNotTakenForTheCpu()
+    {
+        // A board table that names channel 1 something else: it is not the CPU socket sensor.
+        SuperIoTemperature[] labelled = [new(Nct, "CPU Core", 0, 48), new(Nct, "VRM", 1, 52), new(Nct, "Motherboard", 2, 33)];
+        Assert.Null(MotherboardCpuSensor.Find(asusBoard: true, labelled));
+    }
+
+    [Fact]
+    public void OtherChipsChannel1_IsNotTakenForTheCpu() =>
+        Assert.Null(MotherboardCpuSensor.Find(asusBoard: true, [new("/lpc/it8665e/0", "Temperature #1", 1, 37)]));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(-55.0)]  // unconnected input
+    [InlineData(127.5)]  // open thermistor
+    [InlineData(0.0)]
+    public void ImplausibleValues_AreIgnored(double? value)
+    {
+        Assert.Null(MotherboardCpuSensor.Find(asusBoard: true, [new(Nct, "Temperature #1", 1, value)]));
+        Assert.Null(MotherboardCpuSensor.Find(asusBoard: false, [new(Nct, "CPU", 1, value)]));
+    }
+
+    [Fact]
+    public void ANamedCpuChannelWithABadValue_FallsThroughToNothing_NotToAnotherChannel()
+    {
+        SuperIoTemperature[] list = [new(Nct, "CPU", 1, 127.5), new(Nct, "Motherboard", 2, 33)];
+        Assert.Null(MotherboardCpuSensor.Find(asusBoard: true, list));
+    }
+}

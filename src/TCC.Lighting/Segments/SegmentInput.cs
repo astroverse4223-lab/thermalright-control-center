@@ -34,10 +34,12 @@ public sealed record SegmentInput
     /// <summary>Scroll position of the text page, in characters since the page started.</summary>
     public int ScrollStep { get; init; }
 
-    /// <param name="cpuCoreAverage">Use the average of the CPU cores instead of the package sensor, where the CPU reports it.</param>
-    public static SegmentInput From(HardwareSnapshot s, TemperatureUnit unit, bool cpuCoreAverage = false) => new()
+    /// <param name="cpuTemperature">
+    /// The CPU temperature metric to show instead of <see cref="MetricId.CpuTemperature"/> (the package) where it is available.
+    /// </param>
+    public static SegmentInput From(HardwareSnapshot s, TemperatureUnit unit, MetricId cpuTemperature = MetricId.CpuTemperature) => new()
     {
-        CpuTemp = (cpuCoreAverage ? s.Get(MetricId.CpuCoreAverageTemperature) : null) ?? s.Get(MetricId.CpuTemperature),
+        CpuTemp = s.Get(cpuTemperature) ?? s.Get(MetricId.CpuTemperature),
         CpuLoad = s.Get(MetricId.CpuLoad),
         CpuClock = s.Get(MetricId.CpuClock),
         CpuPower = s.Get(MetricId.CpuPower),

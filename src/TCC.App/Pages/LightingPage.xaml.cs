@@ -226,21 +226,7 @@ public sealed partial class LightingPage : TccPage
                 var unit = new ToggleSwitch { Header = "Temperature unit", IsOn = _settings.Unit == TemperatureUnit.Fahrenheit, OnContent = "°F", OffContent = "°C" };
                 unit.Toggled += (_, _) => { _settings.Unit = unit.IsOn ? TemperatureUnit.Fahrenheit : TemperatureUnit.Celsius; Save(); };
                 p.Children.Add(unit);
-                if (App.Core.Monitor.Current.Has(Core.Sensors.MetricId.CpuCoreAverageTemperature) || _settings.CpuTemperature != CpuTemperatureReading.Package)
-                {
-                    var cpu = new ComboBox { Header = "CPU temperature reading", HorizontalAlignment = HorizontalAlignment.Stretch };
-                    cpu.Items.Add(new ComboBoxItem { Content = "Hottest point (CPU package)", Tag = CpuTemperatureReading.Package });
-                    cpu.Items.Add(new ComboBoxItem { Content = "Average of the cores", Tag = CpuTemperatureReading.CoreAverage });
-                    cpu.SelectedIndex = _settings.CpuTemperature == CpuTemperatureReading.CoreAverage ? 1 : 0;
-                    cpu.SelectionChanged += (_, _) =>
-                    {
-                        _settings.CpuTemperature = cpu.SelectedIndex == 1 ? CpuTemperatureReading.CoreAverage : CpuTemperatureReading.Package;
-                        Save();
-                    };
-                    p.Children.Add(cpu);
-                    p.Children.Add(Caption("The package reading is the hottest point of the chip, the one most monitoring tools call CPU temperature. " +
-                                           "The average of the cores is usually a few degrees lower and moves less. Programs differ in which one they show."));
-                }
+                AddCpuReading(p);
                 p.Children.Add(SliderRow("Smooth readings", _settings.ReadingSmoothing, 0, 30, v => { _settings.ReadingSmoothing = v; Save(); }, " s", 1,
                     v => v < 0.5 ? "Off" : $"{v:0} s"));
                 p.Children.Add(Caption("CPU temperature can spike 20 °C for a second whenever a program starts. With smoothing, the digits (and " +
@@ -250,6 +236,34 @@ public sealed partial class LightingPage : TccPage
                 if (layout.TextCells > 0) AddScrollingText(p);
             }
         }
+    }
+
+    private void AddCpuReading(StackPanel p)
+    {
+        var snap = App.Core.Monitor.Current;
+        var choices = new List<(CpuTemperatureReading Reading, string Label)>();
+        if (snap.Has(Core.Sensors.MetricId.MotherboardCpuTemperature) || _settings.CpuTemperature == CpuTemperatureReading.Motherboard)
+            choices.Add((CpuTemperatureReading.Motherboard, snap.Has(Core.Sensors.MetricId.MotherboardCpuTemperature)
+                ? "Motherboard CPU sensor, steady (as TRCC shows)"
+                : "Motherboard CPU sensor (not found: shows the package)"));
+        choices.Add((CpuTemperatureReading.Package, "Hottest point (CPU package)"));
+        if (snap.Has(Core.Sensors.MetricId.CpuCoreAverageTemperature) || _settings.CpuTemperature == CpuTemperatureReading.CoreAverage)
+            choices.Add((CpuTemperatureReading.CoreAverage, "Average of the cores"));
+        if (!snap.Has(Core.Sensors.MetricId.CpuTemperature) && choices.Count == 1) return; // no CPU temperature without full sensor access
+
+        var cpu = new ComboBox { Header = "CPU temperature reading", HorizontalAlignment = HorizontalAlignment.Stretch };
+        foreach (var (reading, label) in choices) cpu.Items.Add(new ComboBoxItem { Content = label, Tag = reading });
+        cpu.SelectedItem = cpu.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (CpuTemperatureReading)i.Tag == _settings.CpuTemperature) ?? cpu.Items[0];
+        cpu.SelectionChanged += (_, _) =>
+        {
+            if (cpu.SelectedItem is not ComboBoxItem { Tag: CpuTemperatureReading r }) return;
+            _settings.CpuTemperature = r;
+            Save();
+        };
+        p.Children.Add(cpu);
+        p.Children.Add(Caption("A CPU has several temperatures. The motherboard sensor sits at the CPU socket: it reads lower and barely moves, " +
+                               "but follows a real change slowly. TRCC shows it when the board has one. The package is the hottest point " +
+                               "inside the chip, what most monitoring tools call CPU temperature. The core average is in between."));
     }
 
     /// <summary>The page the digits stay on, or null while they rotate (also for a page id this layout does not have).</summary>
