@@ -70,10 +70,11 @@ public sealed class LedDeviceSettings
     public double PageSeconds { get; set; } = 3;
 
     /// <summary>
-    /// Readings on the digits (and temperature-/load-linked colors) are the average of this many seconds of samples,
-    /// so they move steadily instead of with every one-second swing. 0 = each sample as measured.
+    /// Smoothing time constant in seconds for readings on the digits and temperature-/load-linked colors (see
+    /// <c>MetricSmoother</c>): they follow the trend instead of every one-second spike. 0 = each sample as measured.
+    /// Replaces 0.9.3's <c>smoothingSeconds</c> (a plain 5 s average), which is ignored so everyone gets this default.
     /// </summary>
-    public double SmoothingSeconds { get; set; } = 5;
+    public double ReadingSmoothing { get; set; } = 15;
 
     /// <summary>Skip pages whose metric is unavailable on this PC (e.g. CPU temperature without driver access).</summary>
     public bool SkipUnavailablePages { get; set; } = true;
@@ -109,7 +110,7 @@ public sealed class LedDeviceSettings
     {
         Brightness = Math.Clamp(Brightness, 0, 100);
         PageSeconds = Math.Clamp(PageSeconds is double.NaN ? 3 : PageSeconds, 1, 60);
-        SmoothingSeconds = Math.Clamp(SmoothingSeconds is double.NaN ? 5 : SmoothingSeconds, 0, 30);
+        ReadingSmoothing = Math.Clamp(ReadingSmoothing is double.NaN ? 15 : ReadingSmoothing, 0, 30);
         ScrollText = SegmentText.Clean(ScrollText);
         ScrollSpeed = Math.Clamp(ScrollSpeed is double.NaN ? 3 : ScrollSpeed, 0.5, 10);
         MemoryRatio = MemoryRatio is 1 or 2 or 4 ? MemoryRatio : 2;
@@ -133,7 +134,7 @@ public sealed class LedDeviceSettings
         EnabledPages = [.. other.EnabledPages];
         FixedPage = other.FixedPage;
         PageSeconds = other.PageSeconds;
-        SmoothingSeconds = other.SmoothingSeconds;
+        ReadingSmoothing = other.ReadingSmoothing;
         SkipUnavailablePages = other.SkipUnavailablePages;
         ScrollText = other.ScrollText;
         ScrollSpeed = other.ScrollSpeed;

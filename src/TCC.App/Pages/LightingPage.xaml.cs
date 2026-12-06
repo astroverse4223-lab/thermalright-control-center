@@ -226,10 +226,11 @@ public sealed partial class LightingPage : TccPage
                 var unit = new ToggleSwitch { Header = "Temperature unit", IsOn = _settings.Unit == TemperatureUnit.Fahrenheit, OnContent = "°F", OffContent = "°C" };
                 unit.Toggled += (_, _) => { _settings.Unit = unit.IsOn ? TemperatureUnit.Fahrenheit : TemperatureUnit.Celsius; Save(); };
                 p.Children.Add(unit);
-                p.Children.Add(SliderRow("Smooth readings", _settings.SmoothingSeconds, 0, 10, v => { _settings.SmoothingSeconds = v; Save(); }, " s", 1,
-                    v => v < 0.5 ? "Off" : $"average of {v:0} s"));
-                p.Children.Add(Caption("Sensors are read once a second, and CPU temperature can swing several degrees between two readings. " +
-                                       "Averaging the last few seconds keeps the digits (and temperature- or load-linked colors) steady. Off shows every reading as measured."));
+                p.Children.Add(SliderRow("Smooth readings", _settings.ReadingSmoothing, 0, 30, v => { _settings.ReadingSmoothing = v; Save(); }, " s", 1,
+                    v => v < 0.5 ? "Off" : $"{v:0} s"));
+                p.Children.Add(Caption("CPU temperature can spike 20 °C for a second whenever a program starts. With smoothing, the digits (and " +
+                                       "temperature- or load-linked colors) follow the trend instead, a degree or two at a time. Higher is steadier " +
+                                       "but slower to follow a real change; Off shows every reading as measured."));
                 if (layout.Pages.Count > 1) AddPageChoice(p, layout);
                 if (layout.TextCells > 0) AddScrollingText(p);
             }

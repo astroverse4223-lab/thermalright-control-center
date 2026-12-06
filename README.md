@@ -4,7 +4,7 @@ A native Windows application for Thermalright coolers: LED digital displays, LCD
 
 > Independent open-source project. Not affiliated with or endorsed by Thermalright. It does not modify, replace or uninstall Thermalright's own TRCC software or any driver.
 
-**Status: 0.9.3 preview.** What has been verified on real hardware and what has not is listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). In short:
+**Status: 0.9.4 preview.** What has been verified on real hardware and what has not is listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). In short:
 
 | Area | Status |
 |---|---|
@@ -76,6 +76,7 @@ tcc-diag scan                 passive USB scan (no commands sent)
 tcc-diag report [--out dir]   hardware report (markdown + JSON)
 tcc-diag identify             handshake with identified LED controllers
 tcc-diag sensors              sensor availability
+tcc-diag sensor-log           every temperature once a second to a CSV file (--seconds N)
 tcc-diag theme-render         render the starter themes to PNG
 ```
 

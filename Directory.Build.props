@@ -14,7 +14,7 @@
     <Authors>TCC Project</Authors>
     <Copyright>Copyright (c) 2026 TCC Project. Licensed under GPL-3.0-or-later.</Copyright>
     <!-- Change only Version: the other version fields derive from it. -->
-    <Version>0.9.3</Version>
+    <Version>0.9.4</Version>
     <AssemblyVersion>$(Version).0</AssemblyVersion>
     <FileVersion>$(Version).0</FileVersion>
     <InformationalVersion>$(Version)-preview</InformationalVersion>

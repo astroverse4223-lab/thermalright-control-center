@@ -12,6 +12,7 @@ using TCC.Usb;
 //   report [--identify] [--out DIR]   Writes Markdown + JSON reports.
 //   led-color #RRGGBB [--key K]       Lights every LED of an identified controller.
 //   led-test [--key K]        Cycles red / green / blue / white / off.
+//   sensor-log [--seconds N] [--smoothing S] [--out FILE]   CSV of all temperature sensors once a second (read-only).
 
 var verb = args.FirstOrDefault()?.ToLowerInvariant() ?? "scan";
 string? Opt(string name) { var i = Array.IndexOf(args, name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
@@ -89,6 +90,43 @@ try
             if (Flag("--raw"))
                 foreach (var s in snap.Sensors) Console.WriteLine($"  {s.HardwareType,-12} {s.HardwareName,-30} {s.Kind,-11} {s.Name,-28} {s.Value?.ToString("0.##") ?? "-"}");
             foreach (var n in monitor.AvailabilityNotes) Console.WriteLine($"! {n.Area}: {n.Message}\n    → {n.Remedy}");
+            return 0;
+        }
+        case "sensor-log":
+        {
+            // Records every temperature sensor and the CPU load once per sample, next to the CPU temperature the LED
+            // digits show (with --smoothing seconds, as in the app), to see which sensors swing and by how much.
+            var seconds = int.TryParse(Opt("--seconds"), out var sec) ? Math.Clamp(sec, 5, 3600) : 60;
+            var smoothing = double.TryParse(Opt("--smoothing"), System.Globalization.CultureInfo.InvariantCulture, out var sm) ? sm : 15;
+            var outPath = Opt("--out") ?? Path.Combine(Environment.CurrentDirectory, $"sensor-log-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            await using var monitor = new TCC.HardwareMonitoring.HardwareMonitor(
+                [new TCC.HardwareMonitoring.LibreHardwareMonitorSource(), new TCC.HardwareMonitoring.OsSensorSource()]);
+            await monitor.StartAsync();
+            while (monitor.Current.Timestamp == DateTimeOffset.MinValue) await Task.Delay(100);
+            var first = monitor.Current;
+            var columns = first.Sensors
+                .Where(x => x.Kind == TCC.Core.Sensors.SensorKind.Temperature || (x.Kind == TCC.Core.Sensors.SensorKind.Load && x.Name == "CPU Total"))
+                .Select(x => (x.Id, Header: $"{x.HardwareName}: {x.Name}".Replace(",", " ").Replace("\"", "'"))).ToList();
+            var smoother = new TCC.Core.Sensors.MetricSmoother();
+            await using var csv = new StreamWriter(outPath, append: false, new System.Text.UTF8Encoding(false));
+            await csv.WriteLineAsync(string.Join(",", new[] { "seconds", "app CPU temperature", $"digits ({smoothing:0.#} s smoothing)" }.Concat(columns.Select(c => c.Header))));
+            Console.WriteLine($"Recording {columns.Count} sensors for {seconds} s to {outPath} (elevated={new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)})");
+            var start = first.Timestamp;
+            var last = DateTimeOffset.MinValue;
+            while ((monitor.Current.Timestamp - start).TotalSeconds < seconds)
+            {
+                var snap = monitor.Current;
+                if (snap.Timestamp == last) { await Task.Delay(50); continue; }
+                last = snap.Timestamp;
+                var shown = smoother.Smooth(snap, TimeSpan.FromSeconds(smoothing)).Get(TCC.Core.Sensors.MetricId.CpuTemperature);
+                var values = snap.Sensors.GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.First().Value);
+                string F(double? v) => v?.ToString("0.##", inv) ?? "";
+                await csv.WriteLineAsync(string.Join(",", new[] { ((snap.Timestamp - start).TotalSeconds).ToString("0.0", inv),
+                        F(snap.Get(TCC.Core.Sensors.MetricId.CpuTemperature)), F(shown) }
+                    .Concat(columns.Select(c => F(values.GetValueOrDefault(c.Id))))));
+            }
+            Console.WriteLine("Done.");
             return 0;
         }
         case "theme-render":

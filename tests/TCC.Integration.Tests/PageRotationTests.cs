@@ -111,7 +111,7 @@ public class PageRotationTests
     }
 }
 
-/// <summary>The digits show readings averaged over <see cref="LedDeviceSettings.SmoothingSeconds"/>.</summary>
+/// <summary>The digits show readings smoothed over <see cref="LedDeviceSettings.ReadingSmoothing"/>.</summary>
 public class DigitSmoothingTests
 {
     private static readonly MagicQubeLayout Qube = new();
@@ -126,26 +126,26 @@ public class DigitSmoothingTests
     private static bool[] Shows(double celsius) => Qube.Render(new SegmentInput { CpuTemp = celsius }, 0);
 
     [Fact]
-    public async Task SwingingCpuTemperature_IsShownAsItsAverage()
+    public async Task ASpikeOnTheCpuTemperature_BarelyMovesTheDigits()
     {
         var monitor = new FakeMonitor();
-        var settings = new LedDeviceSettings { FixedPage = "cpu-temp", SmoothingSeconds = 4 };
+        var settings = new LedDeviceSettings { FixedPage = "cpu-temp" }; // default smoothing
         await using var c = new LedController(Qube, monitor, settings, clockSeconds: () => 0);
-        double[] samples = [41, 55, 43, 57];
-        LedFrame frame = null!;
+        double[] samples = [41, 41, 41, 64, 41, 41];
+        var frames = new List<bool[]>();
         for (var i = 0; i < samples.Length; i++)
         {
             monitor.Current = CpuAt(i, samples[i]);
-            for (var tick = 0; tick < 20; tick++) frame = c.Tick(); // one second of display frames per sample
+            for (var tick = 0; tick < 20; tick++) frames.Add(c.Tick().Lit); // one second of display frames per sample
         }
-        Assert.Equal(Shows(49), frame.Lit); // (41 + 55 + 43 + 57) / 4
+        Assert.All(frames, f => Assert.True(f.SequenceEqual(Shows(41)) || f.SequenceEqual(Shows(42)) || f.SequenceEqual(Shows(43))));
     }
 
     [Fact]
     public async Task SmoothingOff_ShowsTheLatestSample()
     {
         var monitor = new FakeMonitor();
-        var settings = new LedDeviceSettings { FixedPage = "cpu-temp", SmoothingSeconds = 0 };
+        var settings = new LedDeviceSettings { FixedPage = "cpu-temp", ReadingSmoothing = 0 };
         await using var c = new LedController(Qube, monitor, settings, clockSeconds: () => 0);
         monitor.Current = CpuAt(0, 41); c.Tick();
         monitor.Current = CpuAt(1, 57);
@@ -153,11 +153,12 @@ public class DigitSmoothingTests
     }
 
     [Fact]
-    public void ExistingSettingsFiles_GetFiveSecondSmoothing()
+    public void SettingsFiles_FromBefore_GetTheDefaultSmoothing()
     {
-        var s = System.Text.Json.JsonSerializer.Deserialize<LedDeviceSettings>("{\"pageSeconds\":30}",
+        // 0.9.3 wrote "smoothingSeconds" (a plain 5 s average); it is ignored.
+        var s = System.Text.Json.JsonSerializer.Deserialize<LedDeviceSettings>("{\"pageSeconds\":30,\"smoothingSeconds\":5}",
             new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         s.Normalize();
-        Assert.Equal(5, s.SmoothingSeconds);
+        Assert.Equal(15, s.ReadingSmoothing);
     }
 }
