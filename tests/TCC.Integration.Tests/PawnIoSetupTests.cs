@@ -138,6 +138,17 @@ public sealed class PawnIoSetupTests : IDisposable
         Assert.Equal("-install -silent", arguments);
     }
 
+    [Theory]
+    [InlineData(true, PawnIoInstallOutcome.Installed)]
+    [InlineData(false, PawnIoInstallOutcome.Failed)]
+    public async Task Install_AlreadyExists_CountsAsInstalledOnlyWhenTheDriverIsRegistered(bool registered, PawnIoInstallOutcome expected)
+    {
+        var path = WriteInstaller(out var hash);
+        var result = await PawnIoSetup.InstallAsync(path, hash, (_, _) => ExitWith(183), default, () => registered);
+        Assert.Equal(expected, result.Outcome);
+        Assert.Equal(183, result.ExitCode);
+    }
+
     [Fact]
     public async Task Install_DeclinedWindowsPrompt_IsReportedAsDeclined()
     {

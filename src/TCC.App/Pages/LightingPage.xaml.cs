@@ -28,10 +28,19 @@ public sealed partial class LightingPage : TccPage
     protected override void OnShown()
     {
         App.Core.Led.FrameRendered += OnFrame;
+        App.Core.Profiles.ActiveChanged += OnProfileChanged;
         RefreshDevices(force: true);
     }
 
-    protected override void OnHidden() => App.Core.Led.FrameRendered -= OnFrame;
+    protected override void OnHidden()
+    {
+        App.Core.Led.FrameRendered -= OnFrame;
+        App.Core.Profiles.ActiveChanged -= OnProfileChanged;
+    }
+
+    // A profile switch (from Home, the tray or automation) replaces the stored settings: show those, so an edit made
+    // afterwards does not write back the values from before the switch.
+    private void OnProfileChanged() => DispatcherQueue.TryEnqueue(() => { if (_session is not null) Load(_session); });
 
     protected override void OnTick()
     {
@@ -59,7 +68,11 @@ public sealed partial class LightingPage : TccPage
         DeviceCombo.Items.Clear();
         foreach (var s in sessions)
             DeviceCombo.Items.Add(new ComboBoxItem { Content = s.Name + (s.IsConnected ? "" : " (offline)"), Tag = s.Key });
-        var keep = sessions.FirstOrDefault(s => s.Key == _session?.Key) ?? sessions.FirstOrDefault();
+        // Keep the chosen device; otherwise start with real hardware rather than the simulator.
+        var keep = sessions.FirstOrDefault(s => s.Key == _session?.Key)
+                   ?? sessions.FirstOrDefault(s => s is { IsSimulated: false, IsConnected: true })
+                   ?? sessions.FirstOrDefault(s => !s.IsSimulated)
+                   ?? sessions.FirstOrDefault();
         DeviceCombo.SelectedItem = DeviceCombo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == keep?.Key);
         _loading = false;
         EmptyState.Visibility = sessions.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -201,6 +214,7 @@ public sealed partial class LightingPage : TccPage
 
         // Segment display
         _textPageCheck = null;
+        NextPageButton.IsEnabled = true;
         if (layout.HasDigits)
         {
             p.Children.Add(Header("Digital display"));
@@ -212,38 +226,70 @@ public sealed partial class LightingPage : TccPage
                 var unit = new ToggleSwitch { Header = "Temperature unit", IsOn = _settings.Unit == TemperatureUnit.Fahrenheit, OnContent = "°F", OffContent = "°C" };
                 unit.Toggled += (_, _) => { _settings.Unit = unit.IsOn ? TemperatureUnit.Fahrenheit : TemperatureUnit.Celsius; Save(); };
                 p.Children.Add(unit);
-                if (layout.Pages.Count > 1)
-                {
-                    p.Children.Add(Caption("Pages in rotation"));
-                    var input = SegmentInput.From(App.Core.Monitor.Current, _settings.Unit) with { ScrollText = _settings.ScrollText };
-                    foreach (var page in layout.Pages)
-                    {
-                        var available = page.IsAvailable(input);
-                        var cb = new CheckBox
-                        {
-                            Content = page.Name + (available ? "" : page.Id == DisplayPage.TextPageId ? " — type a message below" : " — sensor unavailable"),
-                            IsChecked = _settings.EnabledPages.Count == 0 || _settings.EnabledPages.Contains(page.Id),
-                        };
-                        if (page.Id == DisplayPage.TextPageId) _textPageCheck = cb;
-                        cb.Click += (_, _) =>
-                        {
-                            var all = layout.Pages.Select(x => x.Id).ToList();
-                            var current = _settings.EnabledPages.Count == 0 ? all : _settings.EnabledPages.ToList();
-                            if (cb.IsChecked == true) { if (!current.Contains(page.Id)) current.Add(page.Id); }
-                            else current.Remove(page.Id);
-                            _settings.EnabledPages = current.Count == all.Count ? [] : current;
-                            Save();
-                        };
-                        p.Children.Add(cb);
-                    }
-                    p.Children.Add(SliderRow("Seconds per page", _settings.PageSeconds, 1, 30, v => { _settings.PageSeconds = v; Save(); }, " s", 1));
-                    var skip = new ToggleSwitch { Header = "Skip pages whose sensor is unavailable", IsOn = _settings.SkipUnavailablePages };
-                    skip.Toggled += (_, _) => { _settings.SkipUnavailablePages = skip.IsOn; Save(); };
-                    p.Children.Add(skip);
-                }
+                if (layout.Pages.Count > 1) AddPageChoice(p, layout);
                 if (layout.TextCells > 0) AddScrollingText(p);
             }
         }
+    }
+
+    /// <summary>The page the digits stay on, or null while they rotate (also for a page id this layout does not have).</summary>
+    private DisplayPage? FixedPage(SegmentLayout layout) =>
+        _settings.FixedPage == "" ? null : layout.Pages.FirstOrDefault(x => x.Id == _settings.FixedPage);
+
+    private void AddPageChoice(StackPanel p, SegmentLayout layout)
+    {
+        var input = SegmentInput.From(App.Core.Monitor.Current, _settings.Unit) with { ScrollText = _settings.ScrollText };
+        string Unavailable(DisplayPage page) =>
+            page.IsAvailable(input) ? "" : page.Id == DisplayPage.TextPageId ? " — type a message below" : " — sensor unavailable";
+
+        var fixedPage = FixedPage(layout);
+        var choice = new ComboBox { Header = "Digits show", HorizontalAlignment = HorizontalAlignment.Stretch };
+        choice.Items.Add(new ComboBoxItem { Content = "Rotate through pages", Tag = "" });
+        foreach (var page in layout.Pages)
+            choice.Items.Add(new ComboBoxItem { Content = page.Name + Unavailable(page), Tag = page.Id });
+        choice.SelectedItem = choice.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag == (fixedPage?.Id ?? ""));
+        choice.SelectionChanged += (_, _) =>
+        {
+            if (choice.SelectedItem is not ComboBoxItem { Tag: string id }) return;
+            _settings.FixedPage = id;
+            Save();
+            BuildSettings();
+        };
+        p.Children.Add(choice);
+        NextPageButton.IsEnabled = fixedPage is null;
+
+        if (fixedPage is not null)
+        {
+            p.Children.Add(Caption(fixedPage.Id == DisplayPage.TextPageId
+                ? "The digits stay on the scrolling text: the message runs again after each pass."
+                : $"The digits stay on {fixedPage.Name}. Choose Rotate through pages to cycle through readings again."));
+            return;
+        }
+
+        p.Children.Add(Caption("Pages in rotation"));
+        foreach (var page in layout.Pages)
+        {
+            var cb = new CheckBox
+            {
+                Content = page.Name + Unavailable(page),
+                IsChecked = _settings.EnabledPages.Count == 0 || _settings.EnabledPages.Contains(page.Id),
+            };
+            if (page.Id == DisplayPage.TextPageId) _textPageCheck = cb;
+            cb.Click += (_, _) =>
+            {
+                var all = layout.Pages.Select(x => x.Id).ToList();
+                var current = _settings.EnabledPages.Count == 0 ? all : _settings.EnabledPages.ToList();
+                if (cb.IsChecked == true) { if (!current.Contains(page.Id)) current.Add(page.Id); }
+                else current.Remove(page.Id);
+                _settings.EnabledPages = current.Count == all.Count ? [] : current;
+                Save();
+            };
+            p.Children.Add(cb);
+        }
+        p.Children.Add(SliderRow("Seconds per page", _settings.PageSeconds, 1, 30, v => { _settings.PageSeconds = v; Save(); }, " s", 1));
+        var skip = new ToggleSwitch { Header = "Skip pages whose sensor is unavailable", IsOn = _settings.SkipUnavailablePages };
+        skip.Toggled += (_, _) => { _settings.SkipUnavailablePages = skip.IsOn; Save(); };
+        p.Children.Add(skip);
     }
 
     private void AddScrollingText(StackPanel p)
@@ -261,12 +307,17 @@ public sealed partial class LightingPage : TccPage
         {
             var text = _settings.ScrollText;
             var gaps = text.Where(c => !SegmentText.CanShow(c)).Distinct().ToArray();
-            var pageOn = _settings.EnabledPages.Count == 0 || _settings.EnabledPages.Contains(DisplayPage.TextPageId);
+            var fixedPage = FixedPage(_session!.Layout);
+            var shown = fixedPage is null
+                ? _settings.EnabledPages.Count == 0 || _settings.EnabledPages.Contains(DisplayPage.TextPageId)
+                : fixedPage.Id == DisplayPage.TextPageId;
+            var hint = fixedPage is not null && !shown
+                ? " To show it, choose Scrolling text or Rotate through pages under Digits show."
+                : shown ? "" : " Tick “Scrolling text” above to show it.";
             note.Text =
                 (string.IsNullOrWhiteSpace(text)
-                    ? "Type a message and it scrolls across the digits as one page of the rotation. Untick the readings above to show only the text."
-                    : $"One pass takes {SegmentText.Steps(text, _session!.Layout.TextCells) / _settings.ScrollSpeed:0.#} s." +
-                      (pageOn ? "" : " Tick “Scrolling text” above to show it."))
+                    ? "Type a message and it scrolls across the digits as one page of the rotation. To show only the text, choose Scrolling text under Digits show."
+                    : $"One pass takes {SegmentText.Steps(text, _session.Layout.TextCells) / _settings.ScrollSpeed:0.#} s." + hint)
                 + " Letters use seven-segment shapes, so K, M, V, W and X are approximations."
                 + (gaps.Length == 0 ? "" : $" Shown as a gap: {string.Join(" ", gaps)}");
         }

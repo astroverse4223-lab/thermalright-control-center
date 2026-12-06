@@ -69,4 +69,4 @@ Possible only when **all** of these hold:
 3. That header passes the app's write test: it writes the current duty, reads back the mode and value, and returns control to the BIOS.
 4. *Fan Control → Allow the application to control fans* is on, and the header is individually enabled.
 
-GPU fans are shown read-only and are never written. On the development PC (standard user, no PawnIO), fan control stays read-only, so curve control has not been exercised on real fan headers.
+GPU fans are shown read-only and are never written. On the development PC, with PawnIO installed and the app running with administrator rights, the write test passed on three headers of its NCT6798D chip (2026-12-05). A curve has not yet been run on real fan headers. Without those two conditions the app stays read-only, as verified on the same PC.

@@ -4,6 +4,7 @@ using TCC.Display;
 using TCC.FanControl;
 using TCC.LcdStudio;
 using TCC.Lighting;
+using TCC.Lighting.Segments;
 using TCC.Profiles;
 
 namespace TCC.Integration.Tests;
@@ -42,6 +43,45 @@ public class ProfileTests
         // Every call returns fresh instances (callers may mutate them).
         BuiltInProfiles.All[0].Name = "mutated";
         Assert.Equal("Silent", BuiltInProfiles.All[0].Name);
+    }
+
+    [Fact]
+    public void ApplyTo_ADefaultEntryChangesTheLighting_ButKeepsWhatTheDigitsShow()
+    {
+        var settings = new AppSettings();
+        settings.Led["QUBE"] = new LedDeviceSettings
+        {
+            Global = new ZoneLighting { Mode = LedEffectMode.Static },
+            EnabledPages = ["cpu-temp", "gpu-temp"], FixedPage = "cpu-temp", PageSeconds = 30, SkipUnavailablePages = false,
+            ScrollText = "Dave", ScrollSpeed = 5, ShowMetrics = false, Unit = TemperatureUnit.Fahrenheit,
+        };
+
+        BuiltInProfiles.All.Single(p => p.Id == BuiltInProfiles.PerformanceId).ApplyTo(settings, ["QUBE"], []);
+
+        var led = settings.Led["QUBE"];
+        Assert.Equal(LedEffectMode.LoadLinked, led.Global.Mode);   // the profile's lighting
+        Assert.Equal(["cpu-temp", "gpu-temp"], led.EnabledPages); // the user's display choices
+        Assert.Equal("cpu-temp", led.FixedPage);
+        Assert.Equal(30, led.PageSeconds);
+        Assert.False(led.SkipUnavailablePages);
+        Assert.Equal("Dave", led.ScrollText);
+        Assert.Equal(5, led.ScrollSpeed);
+        Assert.False(led.ShowMetrics);
+        Assert.Equal(TemperatureUnit.Fahrenheit, led.Unit);
+    }
+
+    [Fact]
+    public void ApplyTo_AnEntryForTheDevice_RestoresItsDisplayChoicesToo()
+    {
+        var profile = new Profile();
+        profile.Led["QUBE"] = new LedDeviceSettings { FixedPage = "gpu-temp", ScrollText = "GG" };
+        var settings = new AppSettings();
+        settings.Led["QUBE"] = new LedDeviceSettings { FixedPage = "cpu-temp", ScrollText = "Dave" };
+
+        profile.ApplyTo(settings, ["QUBE"], []);
+
+        Assert.Equal("gpu-temp", settings.Led["QUBE"].FixedPage);
+        Assert.Equal("GG", settings.Led["QUBE"].ScrollText);
     }
 
     [Fact]

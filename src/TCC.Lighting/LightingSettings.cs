@@ -63,6 +63,9 @@ public sealed class LedDeviceSettings
     /// <summary>Ids of display pages included in the rotation. Empty = all pages.</summary>
     public List<string> EnabledPages { get; set; } = [];
 
+    /// <summary>Id of the one page the digits stay on, without rotating. Empty = rotate through <see cref="EnabledPages"/>.</summary>
+    public string FixedPage { get; set; } = "";
+
     /// <summary>Seconds each page is shown before rotating.</summary>
     public double PageSeconds { get; set; } = 3;
 
@@ -109,5 +112,26 @@ public sealed class LedDeviceSettings
         foreach (var key in Zones.Where(kv => kv.Value is null).Select(kv => kv.Key).ToList()) Zones.Remove(key);
         foreach (var z in Zones.Values) z.Normalize();
         EnabledPages ??= [];
+        FixedPage = FixedPage?.Trim() ?? "";
+    }
+
+    /// <summary>
+    /// Copies what the digits show (readings, page rotation, scrolling text) from another settings object, leaving the
+    /// lighting effect alone. Used so a profile meant for any device changes the colors but not the user's display choices.
+    /// </summary>
+    public void CopyDisplayFrom(LedDeviceSettings other)
+    {
+        ShowMetrics = other.ShowMetrics;
+        Unit = other.Unit;
+        EnabledPages = [.. other.EnabledPages];
+        FixedPage = other.FixedPage;
+        PageSeconds = other.PageSeconds;
+        SkipUnavailablePages = other.SkipUnavailablePages;
+        ScrollText = other.ScrollText;
+        ScrollSpeed = other.ScrollSpeed;
+        Clock24h = other.Clock24h;
+        WeekStartsSunday = other.WeekStartsSunday;
+        MemoryRatio = other.MemoryRatio;
+        SubMode = other.SubMode;
     }
 }

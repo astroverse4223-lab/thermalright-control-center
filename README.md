@@ -4,7 +4,7 @@ A native Windows application for Thermalright coolers: LED digital displays, LCD
 
 > Independent open-source project. Not affiliated with or endorsed by Thermalright. It does not modify, replace or uninstall Thermalright's own TRCC software or any driver.
 
-**Status: 0.9.2 preview.** What has been verified on real hardware and what has not is listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). In short:
+**Status: 0.9.3 preview.** What has been verified on real hardware and what has not is listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). In short:
 
 | Area | Status |
 |---|---|
@@ -16,7 +16,7 @@ A native Windows application for Thermalright coolers: LED digital displays, LCD
 ## Features
 
 - **Device manager**: passive USB discovery. Only identified devices receive their documented commands. Shows driver binding, model, LED count and command-queue statistics, with reconnect and identify actions.
-- **RGB lighting**: static, breathing, colour cycle, rainbow, and temperature- or load-linked effects. Supports per-zone settings, brightness and speed, plus live CPU/GPU readouts on the digit displays that rotate through pages, and your own scrolling text message on the Magic Qube.
+- **RGB lighting**: static, breathing, colour cycle, rainbow, and temperature- or load-linked effects. Supports per-zone settings, brightness and speed, plus live CPU/GPU readouts on the digit displays, rotating through pages or staying on the one you choose, and your own scrolling text message on the Magic Qube.
 - **LCD Studio**: a theme designer with drag/resize widgets for sensors, text, clock, bars, gauges, history graphs, images and shapes. It has undo/redo, grid snapping and a real-resolution preview. A media player handles images, animated GIF/WebP and video (MP4, MOV, AVI, WMV, WebM and MKV through Windows Media Foundation, subject to the codecs installed) with trim, loop, rotation, fit, zoom and brightness.
 - **Theme library**: five starter themes, with duplicate, import and export (`.tcctheme`; imports are validated against path traversal and oversized content).
 - **Hardware monitor**: CPU, GPU, RAM, storage, motherboard and fan sensors via LibreHardwareMonitor plus Windows counters, with 60-second sparklines and a raw sensor browser.

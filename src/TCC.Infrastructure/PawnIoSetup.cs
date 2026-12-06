@@ -45,6 +45,8 @@ public static class PawnIoSetup
     private const int ErrorSuccess = 0;
     private const int ErrorSuccessRebootRequired = 3010;
     private const int ErrorCancelled = 1223;
+    /// <summary>ERROR_ALREADY_EXISTS: what the installer returns when PawnIO is already installed.</summary>
+    private const int ErrorAlreadyExists = 183;
 
     /// <summary>Default download folder (the installer is deleted again after it ran).</summary>
     public static string DownloadDirectory => Path.Combine(Path.GetTempPath(), ProductInfo.ProductName, "pawnio");
@@ -107,11 +109,14 @@ public static class PawnIoSetup
     /// already elevated) and waits for it. Re-checks the hash first, holding the file read-only until the installer exits.
     /// </summary>
     public static Task<PawnIoInstallResult> InstallAsync(string installerPath, CancellationToken ct = default) =>
-        InstallAsync(installerPath, Sha256, StartElevated, ct);
+        InstallAsync(installerPath, Sha256, StartElevated, ct, () => Elevation.IsPawnIoInstalled);
 
-    /// <summary>Testable core: the expected hash and the process start are injected.</summary>
+    /// <summary>
+    /// Testable core: the expected hash, the process start and the "is PawnIO installed" check are injected
+    /// (no check = treated as not installed).
+    /// </summary>
     internal static async Task<PawnIoInstallResult> InstallAsync(string installerPath, string expectedSha256,
-        Func<string, string, Process?> start, CancellationToken ct)
+        Func<string, string, Process?> start, CancellationToken ct, Func<bool>? isInstalled = null)
     {
         int exitCode;
         await using (var guard = new FileStream(installerPath, FileMode.Open, FileAccess.Read, FileShare.Read))
@@ -142,6 +147,8 @@ public static class PawnIoSetup
             ErrorSuccessRebootRequired => new(PawnIoInstallOutcome.InstalledRestartRequired,
                 $"PawnIO {Version} is installed. Windows needs to restart before it can be used.", exitCode),
             ErrorCancelled => new(PawnIoInstallOutcome.Declined, "The PawnIO installer was cancelled. Nothing was installed.", exitCode),
+            // Only trusted when Windows confirms the driver is registered.
+            ErrorAlreadyExists when isInstalled?.Invoke() == true => new(PawnIoInstallOutcome.Installed, "PawnIO is already installed.", exitCode),
             _ => new(PawnIoInstallOutcome.Failed, $"The PawnIO installer reported an error (code {exitCode}).", exitCode),
         };
     }

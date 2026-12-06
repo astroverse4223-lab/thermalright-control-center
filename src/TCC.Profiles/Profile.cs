@@ -17,7 +17,8 @@ public enum ProfileKind
 
 /// <summary>
 /// A named configuration. Applying a profile copies its lighting, LCD and fan-curve settings into the active
-/// configuration. Settings for a specific device key win over the profile's default ("*") entry.
+/// configuration. Settings for a specific device key win over the profile's default ("*") entry; a default entry changes
+/// a device's lighting but keeps what its digits show.
 /// Fan curves in a profile only take effect on channels the user has enabled and verified.
 /// </summary>
 public sealed class Profile
@@ -64,11 +65,18 @@ public sealed class Profile
     {
         foreach (var key in ledDeviceKeys.Concat(settings.Led.Keys).Distinct().ToList())
         {
-            var source = Led.GetValueOrDefault(key) ?? Led.GetValueOrDefault(AnyDevice);
+            var specific = Led.GetValueOrDefault(key);
+            var source = specific ?? Led.GetValueOrDefault(AnyDevice);
             if (source is null) continue;
             var target = source.Clone();
-            // Hardware facts stay with the device, not the profile.
-            if (settings.Led.TryGetValue(key, out var existing)) target.ManualModelCode = existing.ManualModelCode;
+            if (settings.Led.TryGetValue(key, out var existing))
+            {
+                // Hardware facts stay with the device, not the profile.
+                target.ManualModelCode = existing.ManualModelCode;
+                // A profile written for any device (the built-in ones) sets the lighting only: what the digits show
+                // (chosen pages, scrolling text) stays as the user set it for this device.
+                if (specific is null) target.CopyDisplayFrom(existing);
+            }
             settings.Led[key] = target;
         }
         foreach (var key in lcdDeviceKeys.Concat(settings.Lcd.Keys).Distinct().ToList())

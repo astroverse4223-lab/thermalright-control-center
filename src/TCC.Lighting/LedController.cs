@@ -133,9 +133,16 @@ public sealed class LedController : IAsyncDisposable
         if (Layout is Lc1Layout lc1) lc1.SubMode = s.SubMode;
 
         int page;
+        var fixedPage = FixedPageIndex(s);
         lock (_gate)
         {
-            if (!IsEligible(s, input, _page)) { _page = NextEligiblePage(s, input); _pageStartedAt = now; }
+            if (fixedPage >= 0)
+            {
+                // One page chosen: stay on it, whatever its sensor reports. The text page starts its next pass.
+                if (_page != fixedPage) { _page = fixedPage; _pageStartedAt = now; }
+                else if (now - _pageStartedAt >= PageDuration(s, input, _page)) _pageStartedAt = now;
+            }
+            else if (!IsEligible(s, input, _page)) { _page = NextEligiblePage(s, input); _pageStartedAt = now; }
             else if (now - _pageStartedAt >= PageDuration(s, input, _page)) { _page = NextEligiblePage(s, input); _pageStartedAt = now; }
             page = _page;
             if (IsTextPage(page)) input = input with { ScrollStep = (int)Math.Floor((now - _pageStartedAt) * s.ScrollSpeed) };
@@ -172,6 +179,15 @@ public sealed class LedController : IAsyncDisposable
     public void Invalidate()
     {
         _lastSent = null;
+    }
+
+    /// <summary>Index of the page the settings fix the digits on, or -1 to rotate (also for an id this layout lacks).</summary>
+    private int FixedPageIndex(LedDeviceSettings s)
+    {
+        if (string.IsNullOrEmpty(s.FixedPage)) return -1;
+        for (var i = 0; i < Layout.Pages.Count; i++)
+            if (Layout.Pages[i].Id == s.FixedPage) return i;
+        return -1;
     }
 
     private bool IsEligible(LedDeviceSettings s, SegmentInput input, int page)

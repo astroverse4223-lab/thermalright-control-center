@@ -40,8 +40,8 @@ Pick a device at the top right. The preview on the left mirrors exactly what is 
   - *Off*: zone dark.
 
   If the linked sensor is unavailable (for example, CPU temperature without full sensor access), a warning appears and the zone shows its static colour rather than a guessed value.
-- **Digital display** (models with digits): choose which readings appear (CPU/GPU temperature, load, clock, power…) and how many seconds each page stays. *Skip unavailable* jumps over readings that have no sensor. *Next page* advances immediately. The Home and Lighting pages name the reading currently on the digits. On the Magic Qube one indicator pair lights for each reading (CPU temperature, GPU temperature, GPU load, CPU load), and the preview shows which pair. To show a single reading all the time, leave only that one ticked.
-- **Scrolling text** (Magic Qube): type a message under *Scrolling text* and it runs across the two digits like a scrolling LED sign, as one page of the rotation. It scrolls once, then the readings continue. To show only the text, untick the readings. *Scroll speed* sets the characters per second. The digits are seven-segment shapes, so most letters read well (A, b, C, d, E, F, H, L, P, S, U, Y…), while K, M, V, W and X are approximations. Characters with no shape, such as `!` or `%`, show as a gap. Accents are dropped (É → E). The border keeps its effect; the indicator dots stay dark, because the text is not a sensor reading.
+- **Digital display** (models with digits): *Digits show* is either *Rotate through pages* or one page that stays on the digits, for example *CPU temperature*. A chosen page stays even when its sensor is unavailable; the digits then show `--`. While rotating, tick the readings to include (CPU/GPU temperature, load, clock, power…) and set how many seconds each page stays. *Skip unavailable* jumps over readings that have no sensor. *Next page* advances immediately (it is off while one page is chosen). The Home and Lighting pages name the reading currently on the digits. On the Magic Qube one indicator pair lights for each reading (CPU temperature, GPU temperature, GPU load, CPU load), and the preview shows which pair.
+- **Scrolling text** (Magic Qube): type a message under *Scrolling text* and it runs across the two digits like a scrolling LED sign, as one page of the rotation. It scrolls once, then the readings continue. To show only the text, choose *Scrolling text* under *Digits show*: the message then runs again after each pass. *Scroll speed* sets the characters per second. The digits are seven-segment shapes, so most letters read well (A, b, C, d, E, F, H, L, P, S, U, Y…), while K, M, V, W and X are approximations. Characters with no shape, such as `!` or `%`, show as a gap. Accents are dropped (É → E). The border keeps its effect; the indicator dots stay dark, because the text is not a sensor reading.
 
 ## LCD Studio
 
@@ -87,7 +87,7 @@ Safeguards:
 
 ## Profiles
 
-A profile stores lighting, LCD content and the fan curve. **Activate** applies it to every connected device.
+A profile stores lighting, LCD content and the fan curve. **Activate** applies it to every connected device. The built-in profiles change the lighting effect only: what the digits show (the chosen page, rotation and scrolling text) stays as you set it. A profile you save captures that too, and restores it.
 
 - Built-in: *Silent*, *Balanced* (the default), *Gaming*, *Performance*.
 - **Save current as profile** captures your current settings.
