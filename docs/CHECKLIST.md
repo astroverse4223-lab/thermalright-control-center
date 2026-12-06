@@ -38,6 +38,7 @@ Development PC: Intel i9-9900K, RTX 3060 Ti, ASUS TUF Z390-PRO GAMING, Windows 1
 
 ## Phase 5: Monitoring, lighting and fans
 - ✅ LibreHardwareMonitor + Windows counters; unavailable sensors shown as `--` with the reason and remedy
+- ✅ Storage temperature is the hottest measured drive reading. NVMe drives also report fixed "Warning Temperature" and "Critical Temperature" limits as sensors; before 0.9.4 the storage temperature took them and showed the owner's 38 °C Toshiba NVMe at 81 °C, its critical limit. They are now left out. Tested on the owner's recorded drive values (SanDisk SATA 42 °C, Toshiba NVMe 38 °C with limits 77/81, Seagate HDD 32 °C → 42 °C) and in the installed build with full sensor access (44 °C)
 - ✅ LED effects engine: static, breathing, colour cycle, rainbow, temperature/load-linked, off; per-zone; brightness; speed
 - ✅ Magic Qube segment renderer with rotating metric pages (streaming verified on hardware, 0 errors)
 - 🟡 Other LED layouts (AX120, PA120, AK120, LC1, LC2, LF8/10/11/12/13/15/25, CZ1): implemented, unverified
