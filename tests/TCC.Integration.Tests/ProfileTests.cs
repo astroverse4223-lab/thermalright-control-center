@@ -54,6 +54,7 @@ public class ProfileTests
             Global = new ZoneLighting { Mode = LedEffectMode.Static },
             EnabledPages = ["cpu-temp", "gpu-temp"], FixedPage = "cpu-temp", PageSeconds = 30, SkipUnavailablePages = false,
             ScrollText = "Dave", ScrollSpeed = 5, ShowMetrics = false, Unit = TemperatureUnit.Fahrenheit,
+            CpuTemperature = CpuTemperatureReading.CoreAverage, ReadingSmoothing = 25,
         };
 
         BuiltInProfiles.All.Single(p => p.Id == BuiltInProfiles.PerformanceId).ApplyTo(settings, ["QUBE"], []);
@@ -68,6 +69,8 @@ public class ProfileTests
         Assert.Equal(5, led.ScrollSpeed);
         Assert.False(led.ShowMetrics);
         Assert.Equal(TemperatureUnit.Fahrenheit, led.Unit);
+        Assert.Equal(CpuTemperatureReading.CoreAverage, led.CpuTemperature);
+        Assert.Equal(25, led.ReadingSmoothing);
     }
 
     [Fact]

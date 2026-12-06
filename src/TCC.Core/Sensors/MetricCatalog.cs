@@ -21,6 +21,7 @@ public static class MetricCatalog
     private static readonly Dictionary<MetricId, MetricInfo> Infos = new()
     {
         [MetricId.CpuTemperature] = new(MetricId.CpuTemperature, "CPU temperature", "CPU", MetricUnit.Celsius, 20, 100, 0, "CPU"),
+        [MetricId.CpuCoreAverageTemperature] = new(MetricId.CpuCoreAverageTemperature, "CPU core average temperature", "CPU AVG", MetricUnit.Celsius, 20, 100, 0, "CPU"),
         [MetricId.CpuLoad] = new(MetricId.CpuLoad, "CPU usage", "CPU", MetricUnit.Percent, 0, 100, 0, "CPU"),
         [MetricId.CpuClock] = new(MetricId.CpuClock, "CPU clock", "CPU", MetricUnit.Megahertz, 0, 6000, 0, "CPU"),
         [MetricId.CpuPower] = new(MetricId.CpuPower, "CPU power", "CPU", MetricUnit.Watts, 0, 250, 0, "CPU"),

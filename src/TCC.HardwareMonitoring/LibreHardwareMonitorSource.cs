@@ -144,6 +144,9 @@ public sealed class LibreHardwareMonitorSource(ILogger<LibreHardwareMonitorSourc
             if (s.Value is { } v) b.CpuCoreLoads.Add(v);
         foreach (var s in sensors.Where(s => s.SensorType == SensorType.Temperature && s.Name.StartsWith("CPU Core #", StringComparison.Ordinal) && !s.Name.Contains("Distance", StringComparison.Ordinal)).OrderBy(s => s.Index))
             if (s.Value is { } v and > 0) b.CpuCoreTemperatures.Add(v);
+        var coreAverage = Valid(Find(sensors, SensorType.Temperature, "Core Average"), 1, 125)
+                          ?? (b.CpuCoreTemperatures.Count >= 2 ? b.CpuCoreTemperatures.Average() : null);
+        b.TrySet(MetricId.CpuCoreAverageTemperature, coreAverage, Name);
     }
 
     private void SampleGpu(SnapshotBuilder b, List<IHardware> gpus)

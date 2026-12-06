@@ -22,6 +22,7 @@ public sealed class SimulatedSensorSource : ISensorSource
         b.GpuName ??= "Simulated GPU";
         b.TrySet(MetricId.CpuLoad, 8 + 70 * Wave(23), Name);
         b.TrySet(MetricId.CpuTemperature, 38 + 35 * Wave(23, -0.6), Name);
+        b.TrySet(MetricId.CpuCoreAverageTemperature, 35 + 30 * Wave(23, -0.6), Name);
         b.TrySet(MetricId.CpuClock, 3600 + 1400 * Wave(7), Name);
         b.TrySet(MetricId.CpuPower, 25 + 110 * Wave(23), Name);
         b.TrySet(MetricId.GpuLoad, 5 + 90 * Wave(31, 1), Name);

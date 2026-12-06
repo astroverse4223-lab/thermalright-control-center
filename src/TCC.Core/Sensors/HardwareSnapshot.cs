@@ -22,6 +22,8 @@ public enum MetricId
     MotherboardTemperature,
     StorageTemperature,
     Uptime,
+    /// <summary>Average of the CPU's per-core temperatures: a few degrees under the package reading and calmer.</summary>
+    CpuCoreAverageTemperature,
 }
 
 public enum SensorKind

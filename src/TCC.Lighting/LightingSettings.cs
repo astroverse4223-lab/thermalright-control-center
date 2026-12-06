@@ -19,6 +19,16 @@ public enum LedEffectMode
 [JsonConverter(typeof(JsonStringEnumConverter<LinkedSource>))]
 public enum LinkedSource { Cpu, Gpu }
 
+/// <summary>Which CPU temperature the digits and CPU-linked colors use.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<CpuTemperatureReading>))]
+public enum CpuTemperatureReading
+{
+    /// <summary>The CPU package sensor: the hottest point of the chip, what most monitoring tools call CPU temperature.</summary>
+    Package,
+    /// <summary>The average of the cores: a few degrees lower and calmer. Falls back to the package where a CPU has no core sensors.</summary>
+    CoreAverage,
+}
+
 /// <summary>Effect configuration for one lighting zone (or for all zones when synchronized).</summary>
 public sealed class ZoneLighting
 {
@@ -59,6 +69,8 @@ public sealed class LedDeviceSettings
     public bool ShowMetrics { get; set; } = true;
 
     public TemperatureUnit Unit { get; set; } = TemperatureUnit.Celsius;
+
+    public CpuTemperatureReading CpuTemperature { get; set; } = CpuTemperatureReading.Package;
 
     /// <summary>Ids of display pages included in the rotation. Empty = all pages.</summary>
     public List<string> EnabledPages { get; set; } = [];
@@ -131,6 +143,7 @@ public sealed class LedDeviceSettings
     {
         ShowMetrics = other.ShowMetrics;
         Unit = other.Unit;
+        CpuTemperature = other.CpuTemperature;
         EnabledPages = [.. other.EnabledPages];
         FixedPage = other.FixedPage;
         PageSeconds = other.PageSeconds;

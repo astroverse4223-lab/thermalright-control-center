@@ -88,7 +88,8 @@ public sealed class LedController : IAsyncDisposable
     }
 
     private SegmentInput BuildInput(LedDeviceSettings s) =>
-        SegmentInput.From(_smoother.Smooth(_monitor.Current, TimeSpan.FromSeconds(s.ReadingSmoothing)), s.Unit) with
+        SegmentInput.From(_smoother.Smooth(_monitor.Current, TimeSpan.FromSeconds(s.ReadingSmoothing)), s.Unit,
+            cpuCoreAverage: s.CpuTemperature == CpuTemperatureReading.CoreAverage) with
     {
         Clock24h = s.Clock24h,
         WeekStartsSunday = s.WeekStartsSunday,

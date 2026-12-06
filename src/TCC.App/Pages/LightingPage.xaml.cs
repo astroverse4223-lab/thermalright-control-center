@@ -226,6 +226,21 @@ public sealed partial class LightingPage : TccPage
                 var unit = new ToggleSwitch { Header = "Temperature unit", IsOn = _settings.Unit == TemperatureUnit.Fahrenheit, OnContent = "°F", OffContent = "°C" };
                 unit.Toggled += (_, _) => { _settings.Unit = unit.IsOn ? TemperatureUnit.Fahrenheit : TemperatureUnit.Celsius; Save(); };
                 p.Children.Add(unit);
+                if (App.Core.Monitor.Current.Has(Core.Sensors.MetricId.CpuCoreAverageTemperature) || _settings.CpuTemperature != CpuTemperatureReading.Package)
+                {
+                    var cpu = new ComboBox { Header = "CPU temperature reading", HorizontalAlignment = HorizontalAlignment.Stretch };
+                    cpu.Items.Add(new ComboBoxItem { Content = "Hottest point (CPU package)", Tag = CpuTemperatureReading.Package });
+                    cpu.Items.Add(new ComboBoxItem { Content = "Average of the cores", Tag = CpuTemperatureReading.CoreAverage });
+                    cpu.SelectedIndex = _settings.CpuTemperature == CpuTemperatureReading.CoreAverage ? 1 : 0;
+                    cpu.SelectionChanged += (_, _) =>
+                    {
+                        _settings.CpuTemperature = cpu.SelectedIndex == 1 ? CpuTemperatureReading.CoreAverage : CpuTemperatureReading.Package;
+                        Save();
+                    };
+                    p.Children.Add(cpu);
+                    p.Children.Add(Caption("The package reading is the hottest point of the chip, the one most monitoring tools call CPU temperature. " +
+                                           "The average of the cores is usually a few degrees lower and moves less. Programs differ in which one they show."));
+                }
                 p.Children.Add(SliderRow("Smooth readings", _settings.ReadingSmoothing, 0, 30, v => { _settings.ReadingSmoothing = v; Save(); }, " s", 1,
                     v => v < 0.5 ? "Off" : $"{v:0} s"));
                 p.Children.Add(Caption("CPU temperature can spike 20 °C for a second whenever a program starts. With smoothing, the digits (and " +
